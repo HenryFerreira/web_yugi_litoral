@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Panel de Administración | Liga Yu-Gi-Oh! Litoral</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/admin.css" />
+</head>
+<body>
+  <!-- CABECERA DEL PANEL -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./index.html" class="brand" title="Volver a la página pública">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="42" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="32,58 6,14 58,14" fill="rgba(212, 175, 55, 0.14)" stroke="#D4AF37" stroke-width="2.5" stroke-linejoin="round" />
+            <ellipse cx="32" cy="27" rx="9" ry="5.5" stroke="#FCE38A" stroke-width="2" />
+            <circle cx="32" cy="27" r="2.6" fill="#FCE38A" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-kicker">Panel de Organizadores</span>
+          <h1 class="brand-title">Administración Liga Litoral</h1>
+        </div>
+      </a>
+
+      <div class="admin-header-actions">
+        <span id="modo-conexion-badge" class="connection-badge hidden"></span>
+        <a href="./index.html" class="nav-link">← Ver Web Pública</a>
+        <button type="button" id="btn-cerrar-sesion" class="btn-outline-danger hidden">
+          Cerrar Sesión
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <!-- NOTIFICACIÓN FLOTANTE / BANNER DE ESTADO -->
+    <div id="admin-alerta" class="admin-alert hidden" role="status" aria-live="polite"></div>
+
+    <!-- ================= PANTALLA 1: INICIO DE SESIÓN ================= -->
+    <section id="vista-login" class="login-wrapper" aria-labelledby="titulo-login">
+      <div class="login-card">
+        <div class="login-card-header">
+          <span class="section-eyebrow">Acceso Seguro vía GitHub API</span>
+          <h2 id="titulo-login" class="section-title">Iniciar Sesión de Administrador</h2>
+          <p class="login-subtitle">
+            Tus credenciales <strong>nunca se guardan en el repositorio</strong>. Ingresá tu Token de GitHub para editar directamente <code>ranking.json</code> y <code>eventos.json</code>.
+          </p>
+        </div>
+
+        <form id="form-login" class="admin-form">
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="input-repo">Repositorio en GitHub (usuario/repo)</label>
+              <input
+                type="text"
+                id="input-repo"
+                placeholder="ej: tu-usuario/web_yugi_litoral"
+                required
+                autocomplete="username"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="input-branch">Rama (Branch)</label>
+              <input type="text" id="input-branch" value="main" required />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="input-token">Token Personal de GitHub (Fine-grained PAT)</label>
+            <div class="password-group">
+              <input
+                type="password"
+                id="input-token"
+                placeholder="github_pat_..."
+                required
+                autocomplete="current-password"
+              />
+              <button type="button" id="btn-toggle-token" class="btn-ghost-sm" aria-label="Mostrar u ocultar token">
+                Mostrar
+              </button>
+            </div>
+          </div>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="check-recordar" />
+            <span>Recordar datos en este navegador (no tildar en PCs compartidas)</span>
+          </label>
+
+          <div class="login-actions">
+            <button type="submit" id="btn-conectar" class="btn-gold-primary">
+              Conectar y Abrir Panel
+            </button>
+            <button type="button" id="btn-modo-local" class="btn-secondary">
+              Probar en Modo Local (Sin Token)
+            </button>
+          </div>
+        </form>
+
+        <!-- Guía rápida desplegable para crear el Token -->
+        <details class="token-guide">
+          <summary>¿Cómo genero mi Token gratuito en GitHub en 1 minuto?</summary>
+          <ol>
+            <li>En GitHub, entrá a tu foto de perfil → <strong>Settings</strong> → al final de la barra izquierda tocá <strong>Developer settings</strong>.</li>
+            <li>Elegí <strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong> → <strong>Generate new token</strong>.</li>
+            <li>En <em>Repository access</em> marcá <strong>Only select repositories</strong> y elegí únicamente el repo de esta web.</li>
+            <li>En <em>Permissions → Repository permissions</em> buscá <strong>Contents</strong> y cambialo a <strong>Read and write</strong>.</li>
+            <li>Tocá <strong>Generate token</strong> y copiá ese código acá arriba.</li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= PANTALLA 2: PANEL DE GESTIÓN ================= -->
+    <section id="vista-panel" class="dashboard-wrapper hidden">
+      <!-- Navegación de pestañas -->
+      <div class="admin-tabs-bar">
+        <div class="admin-tabs" role="tablist">
+          <button
+            type="button"
+            class="admin-tab active"
+            data-tab="tab-ranking"
+            role="tab"
+            aria-selected="true"
+          >
+            🏆 Ranking y Jugadores
+          </button>
+          <button
+            type="button"
+            class="admin-tab"
+            data-tab="tab-eventos"
+            role="tab"
+            aria-selected="false"
+          >
+            📅 Próximos Eventos
+          </button>
+        </div>
+
+        <button type="button" id="btn-recargar-datos" class="btn-ghost-sm">
+          ↻ Recargar datos actuales
+        </button>
+      </div>
+
+      <!-- ================= PESTAÑA 1: RANKING Y JUGADORES ================= -->
+      <div id="tab-ranking" class="tab-panel">
+        <!-- Barra superior de guardado de Ranking -->
+        <div class="save-bar">
+          <div class="save-bar-info">
+            <span class="save-bar-title">Archivo: <code>data/ranking.json</code></span>
+            <span id="estado-cambios-ranking" class="dirty-indicator">Sin cambios pendientes</span>
+          </div>
+          <div class="save-bar-buttons">
+            <button type="button" id="btn-descargar-ranking" class="btn-secondary-sm">
+              Descargar JSON
+            </button>
+            <button type="button" id="btn-guardar-ranking" class="btn-gold-primary">
+              Guardar Ranking en GitHub
+            </button>
+          </div>
+        </div>
+
+        <!-- Configuración general de temporada + Alta rápida de nuevo jugador -->
+        <div class="admin-grid-2">
+          <!-- Metadatos del Ranking -->
+          <div class="admin-card">
+            <h3 class="admin-card-title">Datos de la Temporada</h3>
+            <div class="admin-form">
+              <div class="form-field">
+                <label for="rank-temporada">Nombre de la Temporada</label>
+                <input type="text" id="rank-temporada" placeholder="Temporada Oficial — Liga Litoral" />
+              </div>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="rank-fecha">Última Actualización</label>
+                  <div class="inline-field">
+                    <input type="text" id="rank-fecha" placeholder="DD/MM/AAAA" />
+                    <button type="button" id="btn-fecha-hoy" class="btn-ghost-sm" title="Poner fecha de hoy">
+                      Hoy
+                    </button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="rank-corte">Corte Clasificación Top</label>
+                  <input type="number" id="rank-corte" min="2" max="32" value="8" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Añadir Nuevo Jugador -->
+          <div class="admin-card">
+            <h3 class="admin-card-title">Añadir Nuevo Jugador</h3>
+            <form id="form-nuevo-jugador" class="admin-form">
+              <div class="form-field">
+                <label for="nuevo-nombre">Nombre y Apellido / Nick</label>
+                <input type="text" id="nuevo-nombre" placeholder="Ej: Martín Ojeda" required />
+              </div>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="nuevo-deck">Deck Representativo</label>
+                  <input type="text" id="nuevo-deck" placeholder="Ej: Blue-Eyes Primite" required />
+                </div>
+                <div class="form-field">
+                  <label for="nuevo-puntos">Puntos Iniciales</label>
+                  <input type="number" id="nuevo-puntos" min="0" value="0" required />
+                </div>
+              </div>
+              <button type="submit" class="btn-secondary full-width">
+                + Agregar Duelista al Ranking
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Cargador Rápido de Matches (Regla de Singles Liga Litoral) -->
+        <div class="admin-card match-reporter-card">
+          <div class="match-reporter-header">
+            <div>
+              <h3 class="admin-card-title">Cargador Rápido de Match (Regla Oficial de Puntos)</h3>
+              <p class="card-helper">
+                Seleccioná ambos duelistas y tocá el resultado del match: <strong>Ganar match (2-0)</strong> suma <code>+2 / 0</code> • <strong>Ganar (2-1)</strong> suma <code>+2 / +1</code> • <strong>Empate</strong> cuenta como doble derrota (<code>0 pts</code> a ambos).
+              </p>
+            </div>
+            <button type="button" id="btn-deshacer-match" class="btn-ghost-sm" disabled>
+              ↶ Deshacer último match
+            </button>
+          </div>
+
+          <div class="match-selector-grid">
+            <div class="form-field">
+              <label for="match-j1">Jugador 1</label>
+              <select id="match-j1"></select>
+            </div>
+
+            <div class="match-score-buttons" role="group" aria-label="Registrar resultado del match">
+              <button type="button" class="score-btn win-left" data-res="2-0" title="+2 pts Jugador 1 | 0 pts Jugador 2">
+                <strong>2 - 0</strong>
+                <span>+2 / 0 pts</span>
+              </button>
+              <button type="button" class="score-btn win-left" data-res="2-1" title="+2 pts Jugador 1 | +1 pt Jugador 2">
+                <strong>2 - 1</strong>
+                <span>+2 / +1 pt</span>
+              </button>
+              <button type="button" class="score-btn draw-both" data-res="empate" title="Empate: ambos pierden (0 pts)">
+                <strong>Empate</strong>
+                <span>0 / 0 pts</span>
+              </button>
+              <button type="button" class="score-btn win-right" data-res="1-2" title="+1 pt Jugador 1 | +2 pts Jugador 2">
+                <strong>1 - 2</strong>
+                <span>+1 / +2 pts</span>
+              </button>
+              <button type="button" class="score-btn win-right" data-res="0-2" title="0 pts Jugador 1 | +2 pts Jugador 2">
+                <strong>0 - 2</strong>
+                <span>0 / +2 pts</span>
+              </button>
+            </div>
+
+            <div class="form-field">
+              <label for="match-j2">Jugador 2</label>
+              <select id="match-j2"></select>
+            </div>
+          </div>
+
+          <div id="historial-matches" class="match-log hidden"></div>
+        </div>
+
+        <!-- Tabla Editable de Jugadores -->
+        <div class="admin-card">
+          <div class="table-card-header">
+            <div>
+              <h3 class="admin-card-title">Tabla de Jugadores (<span id="total-jugadores">0</span>)</h3>
+              <p class="card-helper">
+                Las posiciones se reordenan solas según el puntaje. Podés usar <code>+1</code> (1 single ganado), <code>+2</code> (match ganado) o editar cualquier dato.
+              </p>
+            </div>
+            <input
+              type="search"
+              id="admin-buscar-jugador"
+              class="search-input admin-search"
+              placeholder="Filtrar jugador o deck..."
+            />
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Nombre del Jugador</th>
+                  <th>Deck Representativo</th>
+                  <th>Sumar Singles / Match</th>
+                  <th>Puntos Totales</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="admin-ranking-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= PESTAÑA 2: PRÓXIMOS EVENTOS ================= -->
+      <div id="tab-eventos" class="tab-panel hidden">
+        <!-- Barra superior de guardado de Eventos -->
+        <div class="save-bar">
+          <div class="save-bar-info">
+            <span class="save-bar-title">Archivo: <code>data/eventos.json</code></span>
+            <span id="estado-cambios-eventos" class="dirty-indicator">Sin cambios pendientes</span>
+          </div>
+          <div class="save-bar-buttons">
+            <button type="button" id="btn-descargar-eventos" class="btn-secondary-sm">
+              Descargar JSON
+            </button>
+            <button type="button" id="btn-guardar-eventos" class="btn-gold-primary">
+              Guardar Eventos en GitHub
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-events-layout">
+          <!-- Formulario Crear / Editar Evento -->
+          <div class="admin-card">
+            <h3 id="titulo-form-evento" class="admin-card-title">Crear Nuevo Evento</h3>
+            <form id="form-evento" class="admin-form">
+              <input type="hidden" id="evento-indice-edicion" value="-1" />
+
+              <div class="form-field">
+                <label for="ev-titulo">Título del Torneo / Jornada</label>
+                <input
+                  type="text"
+                  id="ev-titulo"
+                  placeholder="Ej: Fecha #7 — Liga Regular"
+                  required
+                />
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="ev-formato">Formato</label>
+                  <select id="ev-formato">
+                    <option value="Avanzado">Avanzado</option>
+                    <option value="Time Wizard">Time Wizard</option>
+                    <option value="Especial / Otro">Especial / Otro</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="ev-estado">Estado Visible</label>
+                  <input
+                    type="text"
+                    id="ev-estado"
+                    placeholder="Ej: Inscripciones abiertas"
+                    value="Inscripciones abiertas"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="ev-fecha">Fecha</label>
+                  <input
+                    type="text"
+                    id="ev-fecha"
+                    placeholder="Ej: Sábado 12 de Diciembre, 2026"
+                    required
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label for="ev-horario">Horario</label>
+                  <input
+                    type="text"
+                    id="ev-horario"
+                    placeholder="Ej: 15:30 hs (Acreditación 15:00)"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="ev-lugar">Lugar / Dirección</label>
+                <input
+                  type="text"
+                  id="ev-lugar"
+                  placeholder="Ej: Punto Duelo Litoral — San Martín 1240"
+                  required
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="ev-detalle">Detalle / Premios / Reglas</label>
+                <textarea
+                  id="ev-detalle"
+                  rows="3"
+                  placeholder="Ej: Rondas suizas + Top Cut. Suma puntos para el ranking."
+                ></textarea>
+              </div>
+
+              <div class="login-actions">
+                <button type="submit" id="btn-submit-evento" class="btn-gold-primary">
+                  + Añadir Evento a la Lista
+                </button>
+                <button type="button" id="btn-cancelar-edicion" class="btn-secondary hidden">
+                  Cancelar Edición
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Lista de Eventos Cargados -->
+          <div class="admin-card">
+            <h3 class="admin-card-title">Eventos Publicados (<span id="total-eventos">0</span>)</h3>
+            <p class="card-helper">
+              Podés editar los datos de una fecha existente, cambiar el orden en que aparecen o borrar jornadas ya jugadas.
+            </p>
+            <div id="admin-eventos-lista" class="admin-events-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./js/admin.js"></script>
+</body>
+</html>

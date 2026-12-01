@@ -1,6 +1,67 @@
 {
   "temporada": "Temporada Activa — Liga Paysandú",
-  "ultimaActualizacion": "Temporada por iniciar",
+  "ultimaActualizacion": "01/12/2026",
   "corteTop": 3,
-  "jugadores": []
+  "jugadores": [
+    {
+      "posicion": 1,
+      "nombre": "Frank",
+      "puntos": 8,
+      "deck": "Sky Striker"
+    },
+    {
+      "posicion": 2,
+      "nombre": "Maxi",
+      "puntos": 6,
+      "deck": "DoomZ"
+    },
+    {
+      "posicion": 3,
+      "nombre": "Fernando",
+      "puntos": 6,
+      "deck": "Branded"
+    },
+    {
+      "posicion": 4,
+      "nombre": "Eduardo",
+      "puntos": 5,
+      "deck": "Mitsurugi"
+    },
+    {
+      "posicion": 5,
+      "nombre": "Yesti",
+      "puntos": 5,
+      "deck": "Mikanko"
+    },
+    {
+      "posicion": 6,
+      "nombre": "Henry",
+      "puntos": 5,
+      "deck": "Azamina White Forest"
+    },
+    {
+      "posicion": 7,
+      "nombre": "Mauro",
+      "puntos": 4,
+      "deck": "Labrynth"
+    },
+    {
+      "posicion": 8,
+      "nombre": "Dáriel",
+      "puntos": 3,
+      "deck": "Raidraptors"
+    },
+    {
+      "posicion": 9,
+      "nombre": "Fede",
+      "puntos": 3,
+      "deck": "Fairy Tail Charmer"
+    },
+    {
+      "posicion": 10,
+      "nombre": "Bautista",
+      "puntos": 1,
+      "deck": "Odd-Eyes"
+    }
+  ]
 }

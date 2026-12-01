@@ -11,27 +11,27 @@
     },
     {
       "posicion": 2,
+      "nombre": "Nicolás Benítez",
+      "puntos": 43,
+      "deck": "Branded Despia"
+    },
+    {
+      "posicion": 3,
       "nombre": "Lucas Pereyra",
       "puntos": 41,
       "deck": "Tenpai Dragon"
     },
     {
-      "posicion": 3,
+      "posicion": 4,
       "nombre": "Valentina Ríos",
       "puntos": 38,
       "deck": "Yubel Fiendsmith"
     },
     {
-      "posicion": 4,
+      "posicion": 5,
       "nombre": "Joaquín Maidana",
       "puntos": 34,
       "deck": "Voiceless Voice"
-    },
-    {
-      "posicion": 5,
-      "nombre": "Nicolás Benítez",
-      "puntos": 31,
-      "deck": "Branded Despia"
     },
     {
       "posicion": 6,

@@ -1,18 +1,17 @@
 /**
- * Panel de Administración — Liga Yu-Gi-Oh! Litoral (js/admin.js)
+ * Panel de Administración — Liga Yu-Gi-Oh! Paysandú • RescueRiboh (js/admin.js)
  * - Autenticación en cliente contra la API oficial de GitHub (Contents API) usando Fine-grained PAT
  * - Cero credenciales guardadas en el repositorio
- * - Sistema de puntos oficial Liga Litoral:
+ * - Sistema de puntos por duelo ganado (Bases Liga Paysandú):
  *   * Ganar match 2-0 -> +2 pts ganador / 0 pts perdedor
- *   * Ganar match 2-1 -> +2 pts ganador / +1 pt perdedor (1 single ganado)
- *   * Empate -> Doble derrota: 0 pts para ambos jugadores
+ *   * Ganar match 2-1 -> +2 pts ganador / +1 pt perdedor (1 duelo ganado)
+ *   * Sin ganador a los 50 min -> Doble derrota: 0 pts para ambos jugadores
  */
 
 const STORAGE_KEY_SESION = 'yugi_litoral_admin_session';
 const STORAGE_KEY_LOCAL = 'yugi_litoral_admin_remember';
 
 const estado = {
-  modo: 'github', // 'github' | 'local'
   repo: '',
   branch: 'main',
   token: '',
@@ -22,9 +21,9 @@ const estado = {
   shaEventos: null,
 
   // Datos editables en memoria
-  temporada: 'Temporada Oficial — Liga Litoral',
+  temporada: 'Temporada Activa — Liga Paysandú',
   ultimaActualizacion: '',
-  corteTop: 8,
+  corteTop: 3,
   jugadores: [],
   eventos: [],
 
@@ -204,7 +203,6 @@ async function iniciarConexionGitHub(repoCrudo, branchCrudo, tokenCrudo, recorda
       throw new Error('Tu token solo tiene permiso de lectura. Activa "Contents: Read and write" en GitHub.');
     }
 
-    estado.modo = 'github';
     estado.repo = repo;
     estado.branch = branch;
     estado.token = token;
@@ -218,7 +216,7 @@ async function iniciarConexionGitHub(repoCrudo, branchCrudo, tokenCrudo, recorda
     }
 
     await cargarTodosLosDatos();
-    activarVistaPanel(`Conectado a ${repo} (${branch})`, false);
+    activarVistaPanel(`Conectado a ${repo} (${branch})`);
     mostrarAlerta('Conexión establecida con GitHub. Ya podés editar jugadores y eventos.', 'success');
   } catch (error) {
     mostrarAlerta(error.message || 'Error al conectar con GitHub.', 'error');
@@ -228,23 +226,7 @@ async function iniciarConexionGitHub(repoCrudo, branchCrudo, tokenCrudo, recorda
   }
 }
 
-async function iniciarModoLocal() {
-  try {
-    ocultarAlerta();
-    estado.modo = 'local';
-    estado.token = '';
-    await cargarTodosLosDatos();
-    activarVistaPanel('Modo Local (Descarga manual)', true);
-    mostrarAlerta(
-      'Modo de prueba local activo: podés probar todas las funciones y descargar los archivos JSON actualizados.',
-      'info'
-    );
-  } catch (error) {
-    mostrarAlerta(error.message || 'No se pudieron leer los JSON locales.', 'error');
-  }
-}
-
-function activarVistaPanel(textoConexion, esLocal) {
+function activarVistaPanel(textoConexion) {
   document.getElementById('vista-login').classList.add('hidden');
   document.getElementById('vista-panel').classList.remove('hidden');
   document.getElementById('btn-cerrar-sesion').classList.remove('hidden');
@@ -252,11 +234,6 @@ function activarVistaPanel(textoConexion, esLocal) {
   const badge = document.getElementById('modo-conexion-badge');
   badge.textContent = textoConexion;
   badge.classList.remove('hidden');
-  badge.classList.toggle('local-mode', esLocal);
-
-  // En modo local sin token deshabilitamos el guardado directo a GitHub
-  document.getElementById('btn-guardar-ranking').disabled = esLocal;
-  document.getElementById('btn-guardar-eventos').disabled = esLocal;
 }
 
 function cerrarSesion() {
@@ -285,33 +262,19 @@ function cerrarSesion() {
 /* ================= LECTURA Y ESCRITURA DE ARCHIVOS JSON ================= */
 
 async function obtenerArchivoJSON(rutaRelativa) {
-  if (estado.modo === 'github') {
-    const url = `https://api.github.com/repos/${estado.repo}/contents/${rutaRelativa}?ref=${encodeURIComponent(estado.branch)}`;
-    const resp = await fetch(url, {
-      headers: armarHeadersGitHub(estado.token),
-      cache: 'no-store',
-    });
+  const url = `https://api.github.com/repos/${estado.repo}/contents/${rutaRelativa}?ref=${encodeURIComponent(estado.branch)}`;
+  const resp = await fetch(url, {
+    headers: armarHeadersGitHub(estado.token),
+    cache: 'no-store',
+  });
 
-    if (!resp.ok) {
-      throw new Error(`No se pudo leer ${rutaRelativa} en GitHub (HTTP ${resp.status}).`);
-    }
-
-    const cuerpo = await resp.json();
-    const textoJSON = decodificarBase64UTF8(cuerpo.content);
-    return { datos: JSON.parse(textoJSON), sha: cuerpo.sha };
-  }
-
-  // Modo local
-  if (window.location.protocol === 'file:') {
-    throw new Error(
-      'Para usar el Modo Local abrí el proyecto con un servidor local (ej. Live Server o "python -m http.server"), o conectate directo con tu Token de GitHub.'
-    );
-  }
-  const resp = await fetch(`./${rutaRelativa}?t=${Date.now()}`, { cache: 'no-store' });
   if (!resp.ok) {
-    throw new Error(`No se pudo cargar ./${rutaRelativa} (HTTP ${resp.status}).`);
+    throw new Error(`No se pudo leer ${rutaRelativa} en GitHub (HTTP ${resp.status}).`);
   }
-  return { datos: await resp.json(), sha: null };
+
+  const cuerpo = await resp.json();
+  const textoJSON = decodificarBase64UTF8(cuerpo.content);
+  return { datos: JSON.parse(textoJSON), sha: cuerpo.sha };
 }
 
 async function guardarArchivoEnGitHub(rutaRelativa, objetoJSON, shaActual, mensajeCommit) {
@@ -347,19 +310,6 @@ async function guardarArchivoEnGitHub(rutaRelativa, objetoJSON, shaActual, mensa
   return resultado.content.sha;
 }
 
-function descargarObjetoComoJSON(nombreArchivo, objetoJSON) {
-  const contenido = `${JSON.stringify(objetoJSON, null, 2)}\n`;
-  const blob = new Blob([contenido], { type: 'application/json;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const enlace = document.createElement('a');
-  enlace.href = url;
-  enlace.download = nombreArchivo;
-  document.body.appendChild(enlace);
-  enlace.click();
-  enlace.remove();
-  URL.revokeObjectURL(url);
-}
-
 async function cargarTodosLosDatos() {
   const [resRanking, resEventos] = await Promise.all([
     obtenerArchivoJSON('data/ranking.json'),
@@ -371,9 +321,9 @@ async function cargarTodosLosDatos() {
   const rData = resRanking.datos;
   const listaJugadores = Array.isArray(rData) ? rData : (rData.jugadores || []);
 
-  estado.temporada = rData.temporada || 'Temporada Oficial — Liga Litoral';
+  estado.temporada = rData.temporada || 'Temporada Activa — Liga Paysandú';
   estado.ultimaActualizacion = rData.ultimaActualizacion || obtenerFechaHoy();
-  estado.corteTop = Number(rData.corteTop) || 8;
+  estado.corteTop = Number(rData.corteTop) || 3;
   estado.jugadores = listaJugadores.map((j) => ({
     uid: `jug-${contadorUid++}`,
     nombre: j.nombre || '',
@@ -397,8 +347,8 @@ async function cargarTodosLosDatos() {
     fecha: ev.fecha || '',
     horario: ev.horario || '',
     lugar: ev.lugar || '',
-    formato: ev.formato || 'Avanzado',
-    estado: ev.estado || 'Inscripciones abiertas',
+    formato: ev.formato || 'Fecha de Liga',
+    estado: ev.estado || 'Coordinando día y hora',
     detalle: ev.detalle || '',
   }));
 
@@ -447,9 +397,9 @@ function actualizarEstadoCambios(seccion, modificado) {
 function construirJSONRanking() {
   ordenarJugadoresEnMemoria();
   return {
-    temporada: document.getElementById('rank-temporada').value.trim() || 'Temporada Oficial — Liga Litoral',
+    temporada: document.getElementById('rank-temporada').value.trim() || 'Temporada Activa — Liga Paysandú',
     ultimaActualizacion: document.getElementById('rank-fecha').value.trim() || obtenerFechaHoy(),
-    corteTop: Math.max(2, Number(document.getElementById('rank-corte').value) || 8),
+    corteTop: Math.max(1, Number(document.getElementById('rank-corte').value) || 3),
     jugadores: estado.jugadores.map((j, idx) => ({
       posicion: idx + 1,
       nombre: j.nombre.trim(),
@@ -462,7 +412,25 @@ function construirJSONRanking() {
 function renderizarSelectoresMatch() {
   const selectJ1 = document.getElementById('match-j1');
   const selectJ2 = document.getElementById('match-j2');
+  const botonesScore = document.querySelectorAll('.score-btn');
   if (!selectJ1 || !selectJ2) return;
+
+  const suficientes = estado.jugadores.length >= 2;
+  botonesScore.forEach((btn) => {
+    btn.disabled = !suficientes;
+  });
+
+  if (!suficientes) {
+    const msg = '<option value="">Agregá al menos 2 duelistas primero</option>';
+    selectJ1.innerHTML = msg;
+    selectJ2.innerHTML = msg;
+    selectJ1.disabled = true;
+    selectJ2.disabled = true;
+    return;
+  }
+
+  selectJ1.disabled = false;
+  selectJ2.disabled = false;
 
   const valorPrevio1 = selectJ1.value;
   const valorPrevio2 = selectJ2.value;
@@ -514,7 +482,7 @@ function registrarResultadoMatch(codigoResultado) {
   const mapaPuntos = {
     '2-0': { pts1: 2, pts2: 0, texto: `${jugador1.nombre} 2-0 ${jugador2.nombre} (+2 / 0)` },
     '2-1': { pts1: 2, pts2: 1, texto: `${jugador1.nombre} 2-1 ${jugador2.nombre} (+2 / +1)` },
-    empate: { pts1: 0, pts2: 0, texto: `${jugador1.nombre} vs ${jugador2.nombre}: Empate (0 / 0)` },
+    empate: { pts1: 0, pts2: 0, texto: `${jugador1.nombre} vs ${jugador2.nombre}: Doble Derrota (0 / 0)` },
     '1-2': { pts1: 1, pts2: 2, texto: `${jugador1.nombre} 1-2 ${jugador2.nombre} (+1 / +2)` },
     '0-2': { pts1: 0, pts2: 2, texto: `${jugador1.nombre} 0-2 ${jugador2.nombre} (0 / +2)` },
   };
@@ -590,9 +558,12 @@ function renderizarTablaAdminRanking() {
     );
 
   if (!filasVisibles.length) {
+    const textoVacio = estado.jugadores.length
+      ? 'No hay duelistas que coincidan con el filtro actual.'
+      : 'Todavía no hay duelistas registrados. Usá el formulario «Añadir Nuevo Jugador» para cargar a los participantes.';
     tbody.innerHTML = `
       <tr>
-        <td colspan="6" class="empty-state">No hay duelistas que coincidan con el filtro actual.</td>
+        <td colspan="6" class="empty-state">${textoVacio}</td>
       </tr>
     `;
     return;
@@ -687,7 +658,7 @@ function limpiarFormularioEvento() {
   document.getElementById('btn-submit-evento').textContent = '+ Añadir Evento a la Lista';
   document.getElementById('btn-cancelar-edicion').classList.add('hidden');
   document.getElementById('form-evento').reset();
-  document.getElementById('ev-estado').value = 'Inscripciones abiertas';
+  document.getElementById('ev-estado').value = 'Coordinando día y hora';
 }
 
 function cargarEventoEnFormulario(indice) {
@@ -700,9 +671,13 @@ function cargarEventoEnFormulario(indice) {
   document.getElementById('btn-cancelar-edicion').classList.remove('hidden');
 
   document.getElementById('ev-titulo').value = ev.titulo;
-  document.getElementById('ev-formato').value = ['Avanzado', 'Time Wizard'].includes(ev.formato)
+  document.getElementById('ev-formato').value = [
+    'Fecha de Liga',
+    'Reunión RescueRiboh',
+    'Especial / Cierre de Temporada',
+  ].includes(ev.formato)
     ? ev.formato
-    : 'Especial / Otro';
+    : 'Especial / Cierre de Temporada';
   document.getElementById('ev-estado').value = ev.estado;
   document.getElementById('ev-fecha').value = ev.fecha;
   document.getElementById('ev-horario').value = ev.horario;
@@ -729,9 +704,9 @@ function renderizarListaAdminEventos() {
         <div class="admin-event-item-top">
           <div>
             <span class="format-badge ${
-              normalizarTexto(ev.formato).includes('avanzado')
+              normalizarTexto(ev.formato).includes('liga') || normalizarTexto(ev.formato).includes('avanzado')
                 ? 'format-avanzado'
-                : normalizarTexto(ev.formato).includes('time wizard')
+                : normalizarTexto(ev.formato).includes('reunion')
                 ? 'format-time-wizard'
                 : 'format-default'
             }">${escaparHTML(ev.formato)}</span>
@@ -776,9 +751,6 @@ function configurarEventosUI() {
       document.getElementById('check-recordar').checked
     );
   });
-
-  // Modo prueba local
-  document.getElementById('btn-modo-local').addEventListener('click', iniciarModoLocal);
 
   // Cerrar sesión
   document.getElementById('btn-cerrar-sesion').addEventListener('click', cerrarSesion);
@@ -944,11 +916,7 @@ function configurarEventosUI() {
     }
   });
 
-  // Guardar y descargar Ranking
-  document.getElementById('btn-descargar-ranking').addEventListener('click', () => {
-    descargarObjetoComoJSON('ranking.json', construirJSONRanking());
-  });
-
+  // Guardar Ranking en GitHub
   document.getElementById('btn-guardar-ranking').addEventListener('click', async (e) => {
     const boton = e.currentTarget;
     try {
@@ -974,7 +942,7 @@ function configurarEventosUI() {
     } catch (error) {
       mostrarAlerta(error.message, 'error');
     } finally {
-      boton.disabled = estado.modo === 'local';
+      boton.disabled = false;
       boton.textContent = 'Guardar Ranking en GitHub';
     }
   });
@@ -992,7 +960,7 @@ function configurarEventosUI() {
           : generarIdEvento(titulo),
       titulo,
       formato: document.getElementById('ev-formato').value,
-      estado: document.getElementById('ev-estado').value.trim() || 'Inscripciones abiertas',
+      estado: document.getElementById('ev-estado').value.trim() || 'Coordinando día y hora',
       fecha: document.getElementById('ev-fecha').value.trim(),
       horario: document.getElementById('ev-horario').value.trim(),
       lugar: document.getElementById('ev-lugar').value.trim(),
@@ -1041,11 +1009,7 @@ function configurarEventosUI() {
     }
   });
 
-  // Guardar y descargar Eventos
-  document.getElementById('btn-descargar-eventos').addEventListener('click', () => {
-    descargarObjetoComoJSON('eventos.json', construirJSONEventos());
-  });
-
+  // Guardar Eventos en GitHub
   document.getElementById('btn-guardar-eventos').addEventListener('click', async (e) => {
     const boton = e.currentTarget;
     try {
@@ -1063,7 +1027,7 @@ function configurarEventosUI() {
     } catch (error) {
       mostrarAlerta(error.message, 'error');
     } finally {
-      boton.disabled = estado.modo === 'local';
+      boton.disabled = false;
       boton.textContent = 'Guardar Eventos en GitHub';
     }
   });

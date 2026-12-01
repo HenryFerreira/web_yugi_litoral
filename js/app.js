@@ -1,8 +1,8 @@
 /**
- * Liga Yu-Gi-Oh! Litoral — Lógica Principal (Vanilla JS)
+ * Liga Yu-Gi-Oh! Paysandú (Comunidad RescueRiboh) — Lógica Principal (Vanilla JS)
  * - Inicializa el carrusel responsivo con Swiper.js
  * - Carga e inyecta dinámicamente data/eventos.json y data/ranking.json
- * - Incluye filtros por formato y buscador de jugadores/decks sin tildes
+ * - Incluye filtros de encuentros y buscador de jugadores/decks sin tildes
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -118,9 +118,9 @@ async function cargarEventos() {
     const datos = await respuesta.json();
     const listaEventos = Array.isArray(datos) ? datos : (datos.eventos || []);
 
-    renderizarEventos(listaEventos, contenedor);
+    renderizarEventos(listaEventos, contenedor, false);
 
-    // Activar filtrado interactivo por formato (Todos / Avanzado / Time Wizard)
+    // Activar filtrado interactivo por tipo de encuentro
     botonesFiltro.forEach((boton) => {
       boton.addEventListener('click', () => {
         botonesFiltro.forEach((b) => b.classList.remove('active'));
@@ -128,12 +128,12 @@ async function cargarEventos() {
 
         const formatoSeleccionado = boton.dataset.formato || 'todos';
         if (formatoSeleccionado === 'todos') {
-          renderizarEventos(listaEventos, contenedor);
+          renderizarEventos(listaEventos, contenedor, false);
         } else {
           const filtrados = listaEventos.filter((evento) =>
             normalizarTexto(evento.formato).includes(normalizarTexto(formatoSeleccionado))
           );
-          renderizarEventos(filtrados, contenedor);
+          renderizarEventos(filtrados, contenedor, true);
         }
       });
     });
@@ -145,16 +145,21 @@ async function cargarEventos() {
 
 function obtenerClaseFormato(formato) {
   const texto = normalizarTexto(formato);
-  if (texto.includes('avanzado')) return 'format-avanzado';
-  if (texto.includes('time wizard') || texto.includes('edison') || texto.includes('goat')) {
+  if (texto.includes('liga') || texto.includes('avanzado') || texto.includes('oficial')) {
+    return 'format-avanzado';
+  }
+  if (texto.includes('reunion') || texto.includes('time wizard')) {
     return 'format-time-wizard';
   }
   return 'format-default';
 }
 
-function renderizarEventos(eventos, contenedor) {
+function renderizarEventos(eventos, contenedor, esFiltroActivo) {
   if (!eventos.length) {
-    contenedor.innerHTML = '<div class="empty-state">No hay eventos programados para este filtro por el momento.</div>';
+    const mensaje = esFiltroActivo
+      ? 'No hay encuentros publicados en esta categoría por el momento.'
+      : 'Próximamente se publicarán las siguientes fechas y reuniones coordinadas junto a la comunidad RescueRiboh.';
+    contenedor.innerHTML = `<div class="empty-state">${mensaje}</div>`;
     return;
   }
 
@@ -227,14 +232,17 @@ async function cargarRanking() {
 
     const datos = await respuesta.json();
     const jugadoresCrudos = Array.isArray(datos) ? datos : (datos.jugadores || []);
-    const corteTop = Number(datos.corteTop) || 8;
+    const corteTop = Number(datos.corteTop) || 3;
 
     if (!Array.isArray(datos)) {
       if (datos.temporada && etiquetaTemporada) {
         etiquetaTemporada.textContent = datos.temporada;
       }
       if (datos.ultimaActualizacion && etiquetaActualizacion) {
-        etiquetaActualizacion.textContent = `Act. ${datos.ultimaActualizacion}`;
+        const esFecha = /^\d/.test(datos.ultimaActualizacion);
+        etiquetaActualizacion.textContent = esFecha
+          ? `Act. ${datos.ultimaActualizacion}`
+          : datos.ultimaActualizacion;
       }
       if (etiquetaCorte) {
         etiquetaCorte.textContent = String(corteTop);
@@ -289,9 +297,12 @@ async function cargarRanking() {
 
 function renderizarTablaRanking(jugadores, tbody, corteTop, esBusquedaActiva) {
   if (!jugadores.length) {
+    const mensaje = esBusquedaActiva
+      ? 'No se encontraron duelistas ni decks con ese criterio.'
+      : 'Aún no hay puntajes registrados en esta temporada.';
     tbody.innerHTML = `
       <tr>
-        <td colspan="4" class="empty-state">No se encontraron duelistas ni decks con ese criterio.</td>
+        <td colspan="4" class="empty-state">${mensaje}</td>
       </tr>
     `;
     return;

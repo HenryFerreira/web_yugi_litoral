@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Panel de Administración | Liga Yu-Gi-Oh! Litoral</title>
+  <title>Panel de Administración | Liga Yu-Gi-Oh! Paysandú</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,8 +29,8 @@
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-kicker">Panel de Organizadores</span>
-          <h1 class="brand-title">Administración Liga Litoral</h1>
+          <span class="brand-kicker">Comunidad RescueRiboh • Organizadores</span>
+          <h1 class="brand-title">Administración Liga Paysandú</h1>
         </div>
       </a>
 
@@ -100,11 +100,8 @@
           </label>
 
           <div class="login-actions">
-            <button type="submit" id="btn-conectar" class="btn-gold-primary">
+            <button type="submit" id="btn-conectar" class="btn-gold-primary full-width">
               Conectar y Abrir Panel
-            </button>
-            <button type="button" id="btn-modo-local" class="btn-secondary">
-              Probar en Modo Local (Sin Token)
             </button>
           </div>
         </form>
@@ -162,9 +159,6 @@
             <span id="estado-cambios-ranking" class="dirty-indicator">Sin cambios pendientes</span>
           </div>
           <div class="save-bar-buttons">
-            <button type="button" id="btn-descargar-ranking" class="btn-secondary-sm">
-              Descargar JSON
-            </button>
             <button type="button" id="btn-guardar-ranking" class="btn-gold-primary">
               Guardar Ranking en GitHub
             </button>
@@ -179,7 +173,7 @@
             <div class="admin-form">
               <div class="form-field">
                 <label for="rank-temporada">Nombre de la Temporada</label>
-                <input type="text" id="rank-temporada" placeholder="Temporada Oficial — Liga Litoral" />
+                <input type="text" id="rank-temporada" placeholder="Temporada Activa — Liga Paysandú" />
               </div>
               <div class="form-row-2">
                 <div class="form-field">
@@ -192,8 +186,8 @@
                   </div>
                 </div>
                 <div class="form-field">
-                  <label for="rank-corte">Corte Clasificación Top</label>
-                  <input type="number" id="rank-corte" min="2" max="32" value="8" />
+                  <label for="rank-corte">Corte Premios TOP</label>
+                  <input type="number" id="rank-corte" min="1" max="32" value="3" />
                 </div>
               </div>
             </div>
@@ -224,13 +218,13 @@
           </div>
         </div>
 
-        <!-- Cargador Rápido de Matches (Regla de Singles Liga Litoral) -->
+        <!-- Cargador Rápido de Matches (Bases Liga Paysandú) -->
         <div class="admin-card match-reporter-card">
           <div class="match-reporter-header">
             <div>
-              <h3 class="admin-card-title">Cargador Rápido de Match (Regla Oficial de Puntos)</h3>
+              <h3 class="admin-card-title">Cargador Rápido de Match (Puntos por Duelo Ganado)</h3>
               <p class="card-helper">
-                Seleccioná ambos duelistas y tocá el resultado del match: <strong>Ganar match (2-0)</strong> suma <code>+2 / 0</code> • <strong>Ganar (2-1)</strong> suma <code>+2 / +1</code> • <strong>Empate</strong> cuenta como doble derrota (<code>0 pts</code> a ambos).
+                Rondas de 50 min: ganar 2 duelos antes del tiempo suma <code>+2 / 0</code> (<strong>2-0</strong>) o <code>+2 / +1</code> (<strong>2-1</strong>). Si ninguno gana 2 duelos en 50 min (<strong>Doble Derrota</strong>), ambos suman <code>0 pts</code>. Recordá que el <strong>TOP 3</strong> de la fecha deberá usar otro deck en la próxima.
               </p>
             </div>
             <button type="button" id="btn-deshacer-match" class="btn-ghost-sm" disabled>
@@ -253,8 +247,8 @@
                 <strong>2 - 1</strong>
                 <span>+2 / +1 pt</span>
               </button>
-              <button type="button" class="score-btn draw-both" data-res="empate" title="Empate: ambos pierden (0 pts)">
-                <strong>Empate</strong>
+              <button type="button" class="score-btn draw-both" data-res="empate" title="Sin ganador a los 50 min: ambos pierden (0 pts)">
+                <strong>Doble Derrota</strong>
                 <span>0 / 0 pts</span>
               </button>
               <button type="button" class="score-btn win-right" data-res="1-2" title="+1 pt Jugador 1 | +2 pts Jugador 2">
@@ -320,9 +314,6 @@
             <span id="estado-cambios-eventos" class="dirty-indicator">Sin cambios pendientes</span>
           </div>
           <div class="save-bar-buttons">
-            <button type="button" id="btn-descargar-eventos" class="btn-secondary-sm">
-              Descargar JSON
-            </button>
             <button type="button" id="btn-guardar-eventos" class="btn-gold-primary">
               Guardar Eventos en GitHub
             </button>
@@ -337,22 +328,22 @@
               <input type="hidden" id="evento-indice-edicion" value="-1" />
 
               <div class="form-field">
-                <label for="ev-titulo">Título del Torneo / Jornada</label>
+                <label for="ev-titulo">Título del Torneo / Reunión</label>
                 <input
                   type="text"
                   id="ev-titulo"
-                  placeholder="Ej: Fecha #7 — Liga Regular"
+                  placeholder="Ej: Fecha Mensual de Febrero — Liga Paysandú"
                   required
                 />
               </div>
 
               <div class="form-row-2">
                 <div class="form-field">
-                  <label for="ev-formato">Formato</label>
+                  <label for="ev-formato">Tipo / Modalidad</label>
                   <select id="ev-formato">
-                    <option value="Avanzado">Avanzado</option>
-                    <option value="Time Wizard">Time Wizard</option>
-                    <option value="Especial / Otro">Especial / Otro</option>
+                    <option value="Fecha de Liga">Fecha de Liga</option>
+                    <option value="Reunión RescueRiboh">Reunión RescueRiboh</option>
+                    <option value="Especial / Cierre de Temporada">Especial / Cierre de Temporada</option>
                   </select>
                 </div>
 
@@ -361,8 +352,8 @@
                   <input
                     type="text"
                     id="ev-estado"
-                    placeholder="Ej: Inscripciones abiertas"
-                    value="Inscripciones abiertas"
+                    placeholder="Ej: Coordinando día y hora"
+                    value="Coordinando día y hora"
                   />
                 </div>
               </div>
@@ -373,7 +364,7 @@
                   <input
                     type="text"
                     id="ev-fecha"
-                    placeholder="Ej: Sábado 12 de Diciembre, 2026"
+                    placeholder="Ej: Domingo 14 de Febrero (Acordado en RescueRiboh)"
                     required
                   />
                 </div>
@@ -383,28 +374,28 @@
                   <input
                     type="text"
                     id="ev-horario"
-                    placeholder="Ej: 15:30 hs (Acreditación 15:00)"
+                    placeholder="Ej: 15:00 hs (Consensuado en comunidad)"
                     required
                   />
                 </div>
               </div>
 
               <div class="form-field">
-                <label for="ev-lugar">Lugar / Dirección</label>
+                <label for="ev-lugar">Lugar / Punto de Encuentro</label>
                 <input
                   type="text"
                   id="ev-lugar"
-                  placeholder="Ej: Punto Duelo Litoral — San Martín 1240"
+                  placeholder="Ej: Paysandú — Punto de encuentro RescueRiboh"
                   required
                 />
               </div>
 
               <div class="form-field">
-                <label for="ev-detalle">Detalle / Premios / Reglas</label>
+                <label for="ev-detalle">Detalle / Reglas / Recordatorios</label>
                 <textarea
                   id="ev-detalle"
                   rows="3"
-                  placeholder="Ej: Rondas suizas + Top Cut. Suma puntos para el ranking."
+                  placeholder="Ej: Rondas Suizas de 50 min con Banlist vigente. Cada duelo ganado suma puntos y el TOP 3 anterior rota de deck."
                 ></textarea>
               </div>
 

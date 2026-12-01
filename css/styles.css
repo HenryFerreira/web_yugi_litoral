@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Liga Yu-Gi-Oh! Litoral — Hoja de Estilos Principal
+   Liga Yu-Gi-Oh! Paysandú (Comunidad RescueRiboh) — Hoja de Estilos Principal
    Arquitectura: CSS3 Variables + CSS Grid (Main + Aside) + Flexbox
    ========================================================================== */
 
@@ -370,6 +370,57 @@ a {
 .tournament-swiper.swiper-offline .swiper-slide {
   flex: 0 0 100%;
   scroll-snap-align: start;
+}
+
+/* ================= BASES Y REGLAS DE LA LIGA ================= */
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.1rem;
+}
+
+.rule-card {
+  position: relative;
+  padding: 1.3rem 1.35rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, var(--bg-surface-elevated), var(--bg-surface));
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.rule-number {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--gold-light);
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid var(--border-gold);
+  align-self: flex-start;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+}
+
+.rule-title {
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 0.2rem;
+}
+
+.rule-text {
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.footer-coord-note {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  max-width: 46ch;
 }
 
 /* ================= PRÓXIMOS EVENTOS ================= */

@@ -42,8 +42,8 @@
           />
         </div>
         <div class="brand-text">
-          <span class="brand-kicker">Comunidad RescueRiboh • Paysandú</span>
-          <h1 class="brand-title">Liga Yu-Gi-Oh! Paysandú</h1>
+          <span id="config-comunidad-kicker" class="brand-kicker">Comunidad RescueRiboh • Paysandú</span>
+          <h1 id="config-liga-titulo" class="brand-title">Liga Yu-Gi-Oh! Paysandú</h1>
         </div>
       </a>
 
@@ -52,7 +52,7 @@
         <a href="#bases" class="nav-link">Bases</a>
         <a href="#eventos" class="nav-link">Próximas Fechas</a>
         <a href="#ranking" class="nav-link">Ranking</a>
-        <a href="#contacto" class="nav-link nav-cta">Comunidad RescueRiboh</a>
+        <a href="#contacto" id="config-nav-cta" class="nav-link nav-cta">Comunidad RescueRiboh</a>
       </nav>
     </div>
   </header>
@@ -200,7 +200,21 @@
         </div>
       </section>
 
-      <!-- SECCIÓN 3: PRÓXIMOS EVENTOS -->
+      <!-- SECCIÓN 3: TORNEO EN VIVO (visible solo si data/torneo.json tiene torneoActivo: true) -->
+      <section id="torneo-en-vivo" class="section-block hidden" aria-labelledby="titulo-torneo-vivo">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow live-eyebrow"><span class="live-dot" aria-hidden="true"></span> En vivo</span>
+            <h2 id="titulo-torneo-vivo" class="section-title">Torneo en Curso</h2>
+            <p id="torneo-vivo-titulo" class="torneo-vivo-sub"></p>
+          </div>
+          <span id="torneo-vivo-ronda" class="section-pill"></span>
+        </div>
+
+        <div id="torneo-vivo-mesas" class="mesas-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- SECCIÓN 4: PRÓXIMOS EVENTOS -->
       <section id="eventos" class="section-block" aria-labelledby="titulo-eventos">
         <div class="section-header events-header">
           <div>
@@ -283,7 +297,7 @@
   <footer id="contacto" class="site-footer">
     <div class="container footer-grid">
       <div class="footer-about">
-        <h3 class="footer-heading">Liga Yu-Gi-Oh! Paysandú — RescueRiboh</h3>
+        <h3 id="config-footer-heading" class="footer-heading">Liga Yu-Gi-Oh! Paysandú — RescueRiboh</h3>
         <p class="footer-text">
           Espacio creado para promover el juego competitivo en el departamento de Paysandú, elevar el nivel de juego de nuestra comunidad y mantener la consistencia en cada reunión y torneo mensual, valorando la participación con todo tipo de decks.
         </p>
@@ -292,9 +306,9 @@
       <div class="footer-links-block">
         <h4 class="footer-subheading">Sumate a Coordinar la Próxima Fecha</h4>
         <div class="footer-actions">
-          <!-- Reemplazá el href con el enlace real de invitación al grupo de WhatsApp de RescueRiboh -->
           <a
-            href="https://chat.whatsapp.com/tu-enlace-rescueriboh"
+            id="link-whatsapp"
+            href="https://chat.whatsapp.com/tu-enlace-real-aqui"
             target="_blank"
             rel="noopener noreferrer"
             class="whatsapp-btn"
@@ -302,11 +316,24 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
               <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.762.459 3.479 1.332 4.992L2 22l5.182-1.359a9.927 9.927 0 0 0 4.849 1.266h.004c5.515 0 9.965-4.452 9.965-9.968A9.907 9.907 0 0 0 19.082 4.92 9.905 9.905 0 0 0 12.031 2zm5.821 14.129c-.246.693-1.434 1.326-1.989 1.409-.51.076-1.155.108-1.865-.117-.431-.137-.983-.319-1.691-.625-2.976-1.285-4.918-4.281-5.067-4.479-.148-.198-1.21-1.61-1.21-3.071 0-1.461.765-2.179 1.037-2.476.272-.297.593-.371.791-.371.198 0 .395.002.568.01.182.009.426-.069.667.509.247.594.84 2.054.914 2.203.074.148.123.321.025.519-.099.198-.148.322-.296.495-.148.173-.312.387-.445.519-.148.148-.303.309-.13.606.173.297.768 1.267 1.649 2.053 1.133 1.01 2.088 1.323 2.385 1.471.296.148.469.124.642-.074.173-.198.741-.866.939-1.163.198-.297.395-.247.667-.148.272.099 1.729.816 2.025.965.297.148.494.222.568.346.074.124.074.718-.172 1.411z"/>
             </svg>
-            <span>Grupo de WhatsApp — RescueRiboh</span>
+            <span id="config-whatsapp-label">Grupo de WhatsApp — RescueRiboh</span>
           </a>
 
+          <ul class="contact-list">
+            <li id="item-instagram">
+              <a id="link-instagram" href="https://instagram.com/tu-comunidad" target="_blank" rel="noopener noreferrer" class="footer-link">
+                Instagram Oficial
+              </a>
+            </li>
+            <li id="item-discord">
+              <a id="link-discord" href="https://discord.gg/tu-enlace" target="_blank" rel="noopener noreferrer" class="footer-link">
+                Servidor de Discord
+              </a>
+            </li>
+          </ul>
+
           <p class="footer-coord-note">
-            Las fechas y horarios de cada jornada mensual se votan y acuerdan en conjunto dentro de la comunidad <strong>RescueRiboh</strong> para lograr la mayor asistencia posible.
+            Las fechas y horarios de cada jornada mensual se votan y acuerdan en conjunto dentro de la comunidad <strong id="config-coord-comunidad">RescueRiboh</strong> para lograr la mayor asistencia posible.
           </p>
         </div>
       </div>
@@ -314,17 +341,16 @@
 
     <div class="footer-bottom">
       <div class="container footer-bottom-inner">
-        <p>© 2026 Liga Yu-Gi-Oh! Paysandú • Comunidad RescueRiboh.</p>
-        <p class="footer-tech-note">
-          Datos gestionados vía JSON estático • GitHub Pages •
-          <a href="./admin.html" class="footer-link">Acceso Organizadores</a>
-        </p>
+        <p id="config-copyright">© 2026-2027 Liga Yu-Gi-Oh! Paysandú • Comunidad RescueRiboh.</p>
+        <p class="footer-tech-note">Paysandú, Uruguay • Juego Competitivo TCG</p>
       </div>
     </div>
   </footer>
 
   <!-- Swiper.js Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <!-- Configuración global sincrónica -->
+  <script src="./js/config.js"></script>
   <!-- Lógica principal Vanilla JS -->
   <script src="./js/app.js"></script>
 </body>

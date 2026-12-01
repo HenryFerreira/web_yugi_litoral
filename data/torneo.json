@@ -1,0 +1,8 @@
+{
+  "torneoActivo": false,
+  "titulo": "",
+  "rondaActual": 0,
+  "maxRondas": 0,
+  "participantes": [],
+  "rondas": []
+}

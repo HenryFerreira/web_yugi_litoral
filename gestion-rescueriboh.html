@@ -146,6 +146,15 @@
           >
             📅 Próximos Eventos
           </button>
+          <button
+            type="button"
+            class="admin-tab"
+            data-tab="tab-torneo"
+            role="tab"
+            aria-selected="false"
+          >
+            ⚔️ Torneo / Suizas
+          </button>
         </div>
 
         <button type="button" id="btn-recargar-datos" class="btn-ghost-sm">
@@ -423,9 +432,108 @@
           </div>
         </div>
       </div>
+
+      <!-- ================= PESTAÑA 3: TORNEO / RONDAS SUIZAS ================= -->
+      <div id="tab-torneo" class="tab-panel hidden">
+        <!-- Barra superior de guardado del Torneo -->
+        <div class="save-bar">
+          <div class="save-bar-info">
+            <span class="save-bar-title">Archivo: <code>data/torneo.json</code></span>
+            <span id="estado-cambios-torneo" class="dirty-indicator">Sin cambios pendientes</span>
+          </div>
+          <div class="save-bar-buttons">
+            <button type="button" id="btn-guardar-torneo" class="btn-gold-primary">
+              Guardar Torneo en GitHub
+            </button>
+          </div>
+        </div>
+
+        <!-- SECCIÓN 1: CHECK-IN (visible solo si no hay torneo activo) -->
+        <div id="torneo-checkin" class="admin-card">
+          <h3 class="admin-card-title">Check-in de Asistentes</h3>
+          <p class="card-helper">
+            Marcá a los duelistas presentes hoy. Si falta alguien, agregalo primero desde la pestaña <strong>Ranking y Jugadores</strong>.
+          </p>
+
+          <div class="admin-form">
+            <div class="form-field">
+              <label for="torneo-titulo">Nombre del Torneo</label>
+              <input type="text" id="torneo-titulo" placeholder="Ej: Fecha Mensual de Diciembre — Liga Paysandú" />
+            </div>
+
+            <div class="checkin-toolbar">
+              <span id="checkin-contador" class="dirty-indicator">0 seleccionados</span>
+              <div class="admin-event-actions">
+                <button type="button" id="btn-checkin-todos" class="btn-ghost-sm">Marcar todos</button>
+                <button type="button" id="btn-checkin-ninguno" class="btn-ghost-sm">Desmarcar todos</button>
+              </div>
+            </div>
+
+            <div id="checkin-lista" class="checkin-grid"></div>
+
+            <button type="button" id="btn-iniciar-torneo" class="btn-gold-primary full-width">
+              Iniciar Torneo
+            </button>
+          </div>
+        </div>
+
+        <!-- SECCIONES 2 y 3: GESTIÓN DE RONDAS + MESAS (visible solo con torneo activo) -->
+        <div id="torneo-gestion" class="torneo-gestion hidden">
+          <!-- Gestión de Rondas -->
+          <div class="admin-card torneo-header-card">
+            <div class="match-reporter-header">
+              <div>
+                <span class="section-eyebrow">Torneo en curso</span>
+                <h3 id="torneo-titulo-activo" class="admin-card-title"></h3>
+                <p id="torneo-resumen" class="card-helper"></p>
+              </div>
+              <div class="save-bar-buttons">
+                <button type="button" id="btn-generar-ronda" class="btn-gold-primary">
+                  Generar Siguiente Ronda
+                </button>
+                <button type="button" id="btn-finalizar-torneo" class="btn-outline-danger">
+                  Cerrar Torneo y Transferir Puntos
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="torneo-layout">
+            <!-- Mesas (Pairings) de la ronda actual -->
+            <div class="admin-card">
+              <h3 id="torneo-titulo-mesas" class="admin-card-title">Mesas</h3>
+              <p class="card-helper">
+                Tocá el resultado de cada mesa: <code>2-0</code> / <code>2-1</code> suman <code>+2</code> al ganador (y <code>+1</code> al perdedor si ganó un duelo). <strong>Doble Derrota</strong> = <code>0 / 0</code>. Volvé a tocar el resultado marcado para borrarlo.
+              </p>
+              <div id="torneo-mesas" class="mesas-admin-list"></div>
+              <div id="torneo-rondas-anteriores"></div>
+            </div>
+
+            <!-- Posiciones del torneo -->
+            <div class="admin-card">
+              <h3 class="admin-card-title">Posiciones del Torneo</h3>
+              <p class="card-helper">Puntos acumulados hoy. Se suman al ranking general al cerrar el torneo.</p>
+              <div class="table-responsive">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Pos</th>
+                      <th>Duelista</th>
+                      <th>V-D</th>
+                      <th>Pts</th>
+                    </tr>
+                  </thead>
+                  <tbody id="torneo-posiciones"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
+  <script src="./js/config.js"></script>
   <script src="./js/admin.js"></script>
 </body>
 </html>

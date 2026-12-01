@@ -6,10 +6,70 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  aplicarConfiguracion();
   inicializarCarrusel();
+  cargarTorneoVivo();
   cargarEventos();
   cargarRanking();
 });
+
+/* ================= CONFIGURACIÓN GLOBAL (js/config.js) ================= */
+
+function aplicarConfiguracion() {
+  if (typeof APP_CONFIG === 'undefined') return;
+
+  const { comunidadNombre, ligaNombre, enlaces = {}, temporadaActual } = APP_CONFIG;
+
+  if (ligaNombre && comunidadNombre) {
+    document.title = `${ligaNombre} | Comunidad ${comunidadNombre}`;
+  }
+
+  const setTexto = (id, texto) => {
+    const el = document.getElementById(id);
+    if (el && texto) el.textContent = texto;
+  };
+
+  if (comunidadNombre) {
+    setTexto('config-comunidad-kicker', `Comunidad ${comunidadNombre} • Paysandú`);
+    setTexto('config-nav-cta', `Comunidad ${comunidadNombre}`);
+    setTexto('config-whatsapp-label', `Grupo de WhatsApp — ${comunidadNombre}`);
+    setTexto('config-coord-comunidad', comunidadNombre);
+  }
+
+  if (ligaNombre) {
+    setTexto('config-liga-titulo', ligaNombre);
+  }
+
+  if (ligaNombre && comunidadNombre) {
+    setTexto('config-footer-heading', `${ligaNombre} — ${comunidadNombre}`);
+    setTexto(
+      'config-copyright',
+      `© ${temporadaActual || '2026'} ${ligaNombre} • Comunidad ${comunidadNombre}.`
+    );
+  }
+
+  if (temporadaActual) {
+    setTexto('ranking-temporada', `Temporada ${temporadaActual}`);
+  }
+
+  // Enlaces de redes / contacto (oculta automáticamente los que se dejen vacíos "")
+  const configurarEnlace = (idLink, idContenedor, url) => {
+    const link = document.getElementById(idLink);
+    const contenedor = idContenedor ? document.getElementById(idContenedor) : link;
+    if (!link) return;
+
+    if (url && url.trim()) {
+      link.href = url.trim();
+      if (contenedor) contenedor.classList.remove('hidden');
+    } else if (contenedor) {
+      contenedor.classList.add('hidden');
+    }
+  };
+
+  configurarEnlace('link-whatsapp', null, enlaces.whatsapp);
+  configurarEnlace('link-instagram', 'item-instagram', enlaces.instagram);
+  configurarEnlace('link-discord', 'item-discord', enlaces.discord);
+}
 
 /* ================= UTILIDADES ================= */
 
@@ -102,7 +162,116 @@ function inicializarCarrusel() {
   }
 }
 
-/* ================= 2. PRÓXIMOS EVENTOS (data/eventos.json) ================= */
+/* ================= 2. TORNEO EN VIVO (data/torneo.json) ================= */
+
+const INTERVALO_TORNEO_MS = 60000;
+let temporizadorTorneo = null;
+
+async function cargarTorneoVivo() {
+  const seccion = document.getElementById('torneo-en-vivo');
+  if (!seccion) return;
+
+  try {
+    const respuesta = await fetch(`./data/torneo.json?t=${Date.now()}`, { cache: 'no-cache' });
+    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+    const torneo = await respuesta.json();
+
+    if (!torneo || !torneo.torneoActivo) {
+      seccion.classList.add('hidden');
+      detenerRefrescoTorneo();
+      return;
+    }
+
+    renderizarTorneoVivo(torneo);
+    seccion.classList.remove('hidden');
+
+    // Mientras haya torneo activo, refresca solo cada minuto
+    if (!temporizadorTorneo) {
+      temporizadorTorneo = setInterval(cargarTorneoVivo, INTERVALO_TORNEO_MS);
+    }
+  } catch (error) {
+    // Sin torneo.json o con error: la sección simplemente no se muestra
+    console.warn('Torneo en vivo no disponible:', error);
+    seccion.classList.add('hidden');
+    detenerRefrescoTorneo();
+  }
+}
+
+function detenerRefrescoTorneo() {
+  if (temporizadorTorneo) {
+    clearInterval(temporizadorTorneo);
+    temporizadorTorneo = null;
+  }
+}
+
+function calcularMaxRondasPublico(cantidadJugadores) {
+  const n = Number(cantidadJugadores) || 0;
+  if (n < 2) return 0;
+  if (n === 2) return 1;
+  if (n === 3) return 2;
+  if (n <= 8) return 3;
+  return Math.ceil(Math.log2(n));
+}
+
+function renderizarTorneoVivo(torneo) {
+  const rondas = Array.isArray(torneo.rondas) ? torneo.rondas : [];
+  const ronda = rondas.length ? rondas[rondas.length - 1] : null;
+  const totalParticipantes = Array.isArray(torneo.participantes) ? torneo.participantes.length : 0;
+  const maxRondas = Number(torneo.maxRondas) || calcularMaxRondasPublico(totalParticipantes);
+  const contenedor = document.getElementById('torneo-vivo-mesas');
+
+  document.getElementById('torneo-vivo-titulo').textContent = torneo.titulo || '';
+  document.getElementById('torneo-vivo-ronda').textContent = ronda
+    ? maxRondas
+      ? `Ronda ${ronda.numero} de ${maxRondas}`
+      : `Ronda ${ronda.numero}`
+    : 'Check-in';
+
+  if (!ronda || !Array.isArray(ronda.mesas) || !ronda.mesas.length) {
+    contenedor.innerHTML =
+      '<div class="empty-state">Check-in cerrado. En breve se publican los emparejamientos de la Ronda 1.</div>';
+    return;
+  }
+
+  contenedor.innerHTML = ronda.mesas
+    .map((m) => {
+      if (!m.j2) {
+        return `
+          <article class="mesa-item terminada">
+            <div class="mesa-item-top">
+              <span class="mesa-item-numero">Mesa ${escaparHTML(m.mesa)}</span>
+              <span class="mesa-status terminada">Bye</span>
+            </div>
+            <p class="mesa-item-jugadores"><strong>${escaparHTML(m.j1)}</strong> descansa esta ronda</p>
+          </article>
+        `;
+      }
+
+      const terminada = Boolean(m.resultado);
+      const textoEstado = !terminada
+        ? 'En curso'
+        : m.resultado === 'empate'
+        ? 'Doble Derrota'
+        : `Terminó ${escaparHTML(m.resultado)}`;
+
+      return `
+        <article class="mesa-item ${terminada ? 'terminada' : ''}">
+          <div class="mesa-item-top">
+            <span class="mesa-item-numero">Mesa ${escaparHTML(m.mesa)}</span>
+            <span class="mesa-status ${terminada ? 'terminada' : 'en-curso'}">${textoEstado}</span>
+          </div>
+          <p class="mesa-item-jugadores">
+            <strong>${escaparHTML(m.j1)}</strong>
+            <span class="mesa-item-vs">vs</span>
+            <strong>${escaparHTML(m.j2)}</strong>
+          </p>
+        </article>
+      `;
+    })
+    .join('');
+}
+
+/* ================= 3. PRÓXIMOS EVENTOS (data/eventos.json) ================= */
 
 async function cargarEventos() {
   const contenedor = document.getElementById('eventos-contenedor');
@@ -213,7 +382,7 @@ function renderizarEventos(eventos, contenedor, esFiltroActivo) {
     .join('');
 }
 
-/* ================= 3. RANKING DE LA LIGA (data/ranking.json) ================= */
+/* ================= 4. RANKING DE LA LIGA (data/ranking.json) ================= */
 
 async function cargarRanking() {
   const tbody = document.getElementById('ranking-tbody');

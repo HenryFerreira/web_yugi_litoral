@@ -7,11 +7,20 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   aplicarConfiguracion();
+  ajustarBasesCompactasMovil();
   inicializarCarrusel();
   cargarTorneoVivo();
   cargarEventos();
   cargarRanking();
 });
+
+function ajustarBasesCompactasMovil() {
+  if (window.matchMedia('(max-width: 720px)').matches) {
+    document.querySelectorAll('#bases details.rule-card').forEach((tarjeta) => {
+      tarjeta.removeAttribute('open');
+    });
+  }
+}
 
 /* ================= CONFIGURACIÓN GLOBAL (js/config.js) ================= */
 
@@ -235,36 +244,53 @@ function renderizarTorneoVivo(torneo) {
 
   contenedor.innerHTML = ronda.mesas
     .map((m) => {
+      const numMesa = String(m.mesa).padStart(2, '0');
       if (!m.j2) {
         return `
           <article class="mesa-item terminada">
             <div class="mesa-item-top">
-              <span class="mesa-item-numero">Mesa ${escaparHTML(m.mesa)}</span>
-              <span class="mesa-status terminada">Bye</span>
+              <span class="mesa-item-numero">Mesa ${escaparHTML(numMesa)}</span>
+              <span class="mesa-status terminada">Bye (+2)</span>
             </div>
-            <p class="mesa-item-jugadores"><strong>${escaparHTML(m.j1)}</strong> descansa esta ronda</p>
+            <p class="mesa-item-jugadores"><strong>${escaparHTML(m.j1)}</strong> avanza con descanso esta ronda</p>
           </article>
         `;
       }
 
       const terminada = Boolean(m.resultado);
+      const ganaJ1 = m.resultado === '2-0' || m.resultado === '2-1';
+      const ganaJ2 = m.resultado === '1-2' || m.resultado === '0-2';
+
       const textoEstado = !terminada
-        ? 'En curso'
+        ? 'En duelo'
         : m.resultado === 'empate'
         ? 'Doble Derrota'
-        : `Terminó ${escaparHTML(m.resultado)}`;
+        : 'Finalizada';
+
+      const marcadorCentro = !terminada
+        ? 'VS'
+        : m.resultado === 'empate'
+        ? '0 - 0'
+        : escaparHTML(m.resultado.replace('-', ' : '));
+
+      const claseIzq = terminada ? (ganaJ1 ? 'winner' : 'loser') : '';
+      const claseDer = terminada ? (ganaJ2 ? 'winner' : 'loser') : '';
 
       return `
         <article class="mesa-item ${terminada ? 'terminada' : ''}">
           <div class="mesa-item-top">
-            <span class="mesa-item-numero">Mesa ${escaparHTML(m.mesa)}</span>
+            <span class="mesa-item-numero">Mesa ${escaparHTML(numMesa)}</span>
             <span class="mesa-status ${terminada ? 'terminada' : 'en-curso'}">${textoEstado}</span>
           </div>
-          <p class="mesa-item-jugadores">
-            <strong>${escaparHTML(m.j1)}</strong>
-            <span class="mesa-item-vs">vs</span>
-            <strong>${escaparHTML(m.j2)}</strong>
-          </p>
+          <div class="playmat-duel">
+            <div class="duelist-side side-left ${claseIzq}">
+              <span class="duelist-name">${escaparHTML(m.j1)}</span>
+            </div>
+            <span class="duel-clash-badge">${marcadorCentro}</span>
+            <div class="duelist-side side-right ${claseDer}">
+              <span class="duelist-name">${escaparHTML(m.j2)}</span>
+            </div>
+          </div>
         </article>
       `;
     })
@@ -335,12 +361,13 @@ function renderizarEventos(eventos, contenedor, esFiltroActivo) {
   contenedor.innerHTML = eventos
     .map((evento) => {
       const claseFormato = obtenerClaseFormato(evento.formato);
+      const claseTarjeta = claseFormato === 'format-time-wizard' ? 'card-reunion' : '';
       const detalleHTML = evento.detalle
         ? `<p class="event-description">${escaparHTML(evento.detalle)}</p>`
         : '';
 
       return `
-        <article class="event-card">
+        <article class="event-card ${claseTarjeta}">
           <div>
             <div class="event-top">
               <span class="format-badge ${claseFormato}">${escaparHTML(evento.formato || 'General')}</span>
@@ -481,10 +508,11 @@ function renderizarTablaRanking(jugadores, tbody, corteTop, esBusquedaActiva) {
     .map((jugador) => {
       const pos = jugador.posicionReal;
       const clasePodio = pos <= 3 ? `pos-${pos}` : '';
+      const claseFilaPodio = pos <= 3 ? `podium-${pos}` : '';
       const claseCorte = !esBusquedaActiva && pos === corteTop ? 'cutoff-row' : '';
 
       return `
-        <tr class="${claseCorte}">
+        <tr class="${claseFilaPodio} ${claseCorte}">
           <td class="cell-pos">
             <span class="pos-badge ${clasePodio}">${pos}</span>
           </td>

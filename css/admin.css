@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Panel de Administración — Liga Yu-Gi-Oh! Litoral (css/admin.css)
+   Panel de Organización — Liga Yu-Gi-Oh! Paysandú (css/admin.css)
+   Identidad sincronizada: Geometría Angular (Master Duel) + Paleta RescueRiboh
    ========================================================================== */
 
 .hidden {
@@ -7,7 +8,7 @@
 }
 
 .admin-main {
-  padding-block: 2rem 4rem;
+  padding-block: 2.1rem 4.2rem;
   flex: 1;
 }
 
@@ -19,57 +20,76 @@
 }
 
 .connection-badge {
-  font-size: 0.76rem;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
   font-weight: 700;
-  padding: 0.3rem 0.7rem;
-  border-radius: 999px;
-  background: rgba(37, 211, 102, 0.14);
-  border: 1px solid rgba(37, 211, 102, 0.4);
-  color: #4ade80;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.3rem 0.8rem;
+  clip-path: var(--cut-tag);
+  background: rgba(34, 197, 94, 0.16);
+  border-left: 3px solid #4ade80;
+  color: #86efac;
 }
 
 /* ================= NOTIFICACIONES ================= */
 .admin-alert {
-  padding: 0.9rem 1.15rem;
-  border-radius: var(--radius-sm);
+  padding: 0.9rem 1.2rem;
+  border-radius: 4px 12px 4px 12px;
   margin-bottom: 1.4rem;
   font-size: 0.9rem;
   font-weight: 500;
   border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--gold-primary);
   background: var(--bg-surface-elevated);
 }
 
 .admin-alert.success {
   background: rgba(34, 197, 94, 0.12);
-  border-color: rgba(34, 197, 94, 0.45);
+  border-color: rgba(34, 197, 94, 0.38);
+  border-left-color: #4ade80;
   color: #86efac;
 }
 
 .admin-alert.error {
   background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.45);
+  border-color: rgba(239, 68, 68, 0.42);
+  border-left-color: #f87171;
   color: #fca5a5;
 }
 
 .admin-alert.info {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.4);
-  color: #bae6fd;
+  background: rgba(168, 85, 247, 0.14);
+  border-color: rgba(168, 85, 247, 0.4);
+  border-left-color: var(--purple-accent);
+  color: #e9d5ff;
 }
 
 /* ================= PANTALLA DE LOGIN ================= */
 .login-wrapper {
-  max-width: 620px;
+  max-width: 630px;
   margin-inline: auto;
   padding-top: 1rem;
 }
 
 .login-card {
-  background: linear-gradient(180deg, var(--bg-surface-elevated), var(--bg-surface));
+  position: relative;
+  background: linear-gradient(180deg, #1b1332 0%, var(--bg-surface) 100%);
   border: 1px solid var(--border-gold);
   border-radius: var(--radius-lg);
-  padding: 2rem;
-  box-shadow: var(--shadow-card);
+  padding: 2.1rem;
+  box-shadow: var(--shadow-card), 0 0 36px rgba(147, 51, 234, 0.22);
+  overflow: hidden;
+}
+
+.login-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold-primary), var(--purple-accent), var(--cyan-accent));
 }
 
 .login-card-header {
@@ -85,14 +105,16 @@
 .login-subtitle code,
 .save-bar-title code,
 .card-helper code {
-  background: rgba(255, 255, 255, 0.08);
-  padding: 0.12rem 0.4rem;
-  border-radius: 4px;
+  font-family: var(--font-display);
+  background: rgba(147, 51, 234, 0.2);
+  border: 1px solid rgba(192, 132, 252, 0.28);
+  padding: 0.1rem 0.45rem;
+  border-radius: 3px;
   color: var(--gold-light);
-  font-size: 0.85em;
+  font-size: 0.86em;
 }
 
-/* ================= FORMULARIOS Y BOTONES ================= */
+/* ================= FORMULARIOS Y BOTONES HUD ================= */
 .admin-form {
   display: flex;
   flex-direction: column;
@@ -112,8 +134,11 @@
 }
 
 .form-field label {
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--text-secondary);
 }
 
@@ -122,13 +147,13 @@
 .form-field textarea,
 .table-input {
   width: 100%;
-  padding: 0.6rem 0.8rem;
+  padding: 0.6rem 0.82rem;
   font-family: inherit;
   font-size: 0.9rem;
   color: var(--text-primary);
-  background: rgba(9, 13, 22, 0.72);
+  background: rgba(7, 6, 13, 0.78);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+  border-radius: 4px;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -138,7 +163,7 @@
 .form-field textarea:focus,
 .table-input:focus {
   border-color: var(--gold-primary);
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16);
+  box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.16);
 }
 
 .inline-field,
@@ -175,9 +200,10 @@
 .btn-ghost-sm,
 .btn-outline-danger {
   cursor: pointer;
-  font-family: inherit;
+  font-family: var(--font-display);
   font-weight: 700;
-  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   transition: all 0.18s ease;
   display: inline-flex;
   align-items: center;
@@ -186,43 +212,46 @@
 }
 
 .btn-gold-primary {
-  padding: 0.68rem 1.25rem;
-  font-size: 0.9rem;
-  background: linear-gradient(135deg, #fce38a 0%, #d4af37 55%, #b88917 100%);
-  color: #111827;
+  padding: 0.7rem 1.35rem;
+  font-size: 0.88rem;
+  clip-path: var(--cut-btn);
+  background: linear-gradient(135deg, #fde68a 0%, #f5c542 52%, #ca8a04 100%);
+  color: #090710;
   border: none;
-  box-shadow: 0 6px 18px -4px rgba(212, 175, 55, 0.45);
+  box-shadow: 0 6px 20px -4px rgba(245, 197, 66, 0.5);
 }
 
 .btn-gold-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
+  filter: brightness(1.07);
   transform: translateY(-1px);
 }
 
 .btn-gold-primary:disabled,
 .btn-ghost-sm:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
 .btn-secondary {
-  padding: 0.68rem 1.15rem;
-  font-size: 0.88rem;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
+  padding: 0.68rem 1.2rem;
+  font-size: 0.85rem;
+  clip-path: var(--cut-btn);
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.28), rgba(107, 33, 168, 0.16));
+  border: 1px solid var(--border-purple);
+  color: var(--gold-light);
 }
 
 .btn-secondary:hover {
-  border-color: var(--border-gold);
-  color: var(--gold-light);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.4), rgba(147, 51, 234, 0.25));
+  color: #ffffff;
 }
 
 .btn-secondary-sm,
 .btn-ghost-sm {
-  padding: 0.48rem 0.85rem;
-  font-size: 0.82rem;
-  background: rgba(255, 255, 255, 0.05);
+  padding: 0.48rem 0.88rem;
+  font-size: 0.78rem;
+  clip-path: var(--cut-btn);
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   white-space: nowrap;
@@ -235,15 +264,16 @@
 }
 
 .btn-outline-danger {
-  padding: 0.45rem 0.85rem;
-  font-size: 0.82rem;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.35);
+  padding: 0.46rem 0.88rem;
+  font-size: 0.78rem;
+  clip-path: var(--cut-btn);
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.4);
   color: #fca5a5;
 }
 
 .btn-outline-danger:hover {
-  background: rgba(239, 68, 68, 0.22);
+  background: rgba(239, 68, 68, 0.26);
   color: #ffffff;
 }
 
@@ -252,8 +282,8 @@
 }
 
 .token-guide {
-  margin-top: 1.5rem;
-  padding-top: 1.15rem;
+  margin-top: 1.45rem;
+  padding-top: 1.1rem;
   border-top: 1px solid var(--border-subtle);
   font-size: 0.85rem;
   color: var(--text-secondary);
@@ -261,7 +291,8 @@
 
 .token-guide summary {
   cursor: pointer;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 700;
   color: var(--gold-light);
 }
 
@@ -273,7 +304,7 @@
   gap: 0.4rem;
 }
 
-/* ================= DASHBOARD & PESTAÑAS ================= */
+/* ================= DASHBOARD & PESTAÑAS ANGULARES ================= */
 .dashboard-wrapper {
   display: flex;
   flex-direction: column;
@@ -292,26 +323,35 @@
 
 .admin-tabs {
   display: flex;
-  gap: 0.55rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .admin-tab {
   cursor: pointer;
-  font-family: inherit;
-  font-size: 0.92rem;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
   font-weight: 700;
-  padding: 0.62rem 1.15rem;
-  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.62rem 1.2rem;
+  clip-path: var(--cut-btn);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   transition: all 0.2s ease;
 }
 
+.admin-tab:hover {
+  color: var(--gold-light);
+  border-color: var(--border-gold);
+}
+
 .admin-tab.active {
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(212, 175, 55, 0.08));
+  background: linear-gradient(135deg, var(--purple-primary), #6b21a8);
   border-color: var(--gold-primary);
   color: var(--gold-light);
+  box-shadow: inset 0 -2px 0 var(--gold-primary);
 }
 
 .tab-panel {
@@ -320,21 +360,22 @@
   gap: 1.35rem;
 }
 
-/* Barra superior de guardado */
+/* Barra superior fija de guardado */
 .save-bar {
   position: sticky;
-  top: 78px;
+  top: 76px;
   z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  padding: 0.95rem 1.25rem;
+  padding: 0.9rem 1.25rem;
   border-radius: var(--radius-md);
-  background: rgba(17, 24, 39, 0.92);
-  backdrop-filter: blur(10px);
+  background: rgba(17, 14, 29, 0.92);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border-gold);
+  border-left: 4px solid var(--gold-primary);
   box-shadow: var(--shadow-card);
 }
 
@@ -346,22 +387,26 @@
 }
 
 .save-bar-title {
+  font-family: var(--font-display);
   font-size: 0.88rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .dirty-indicator {
-  font-size: 0.78rem;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
   font-weight: 700;
-  padding: 0.22rem 0.65rem;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.12);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.22rem 0.7rem;
+  clip-path: var(--cut-tag);
+  background: rgba(152, 144, 181, 0.14);
   color: var(--text-muted);
 }
 
 .dirty-indicator.unsaved {
-  background: rgba(250, 204, 21, 0.18);
-  border: 1px solid rgba(250, 204, 21, 0.45);
+  background: rgba(245, 197, 66, 0.2);
+  border-left: 2px solid var(--gold-primary);
   color: var(--gold-light);
 }
 
@@ -381,6 +426,7 @@
 .admin-card {
   background: linear-gradient(180deg, var(--bg-surface-elevated), var(--bg-surface));
   border: 1px solid var(--border-subtle);
+  border-top: 2px solid rgba(192, 132, 252, 0.35);
   border-radius: var(--radius-md);
   padding: 1.35rem;
   box-shadow: var(--shadow-card);
@@ -388,7 +434,9 @@
 
 .admin-card-title {
   font-family: var(--font-display);
-  font-size: 1.12rem;
+  font-size: 1.15rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   color: var(--gold-light);
   margin-bottom: 0.85rem;
 }
@@ -402,7 +450,8 @@
 
 /* ================= CARGADOR RÁPIDO DE MATCHES ================= */
 .match-reporter-card {
-  border-color: rgba(212, 175, 55, 0.35);
+  border-color: var(--border-gold);
+  border-top: 3px solid var(--gold-primary);
 }
 
 .match-reporter-header {
@@ -429,51 +478,65 @@
 
 .score-btn {
   cursor: pointer;
-  font-family: inherit;
+  font-family: var(--font-display);
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0.45rem 0.72rem;
-  border-radius: var(--radius-sm);
-  background: rgba(9, 13, 22, 0.75);
+  padding: 0.46rem 0.74rem;
+  clip-path: var(--cut-btn);
+  background: rgba(7, 6, 13, 0.82);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  min-width: 74px;
+  min-width: 78px;
   transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .score-btn strong {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  letter-spacing: 0.03em;
 }
 
 .score-btn span {
-  font-size: 0.68rem;
+  font-family: var(--font-sans);
+  font-size: 0.67rem;
   color: var(--text-muted);
 }
 
-.score-btn.win-left:hover {
+.score-btn.win-left:hover:not(:disabled) {
   border-color: var(--cyan-accent);
   background: var(--cyan-soft);
   transform: translateY(-2px);
 }
 
-.score-btn.draw-both:hover {
+.score-btn.draw-both:hover:not(:disabled) {
   border-color: #f87171;
-  background: rgba(239, 68, 68, 0.14);
+  background: rgba(239, 68, 68, 0.15);
   transform: translateY(-2px);
 }
 
-.score-btn.win-right:hover {
+.score-btn.win-right:hover:not(:disabled) {
   border-color: var(--gold-primary);
-  background: rgba(212, 175, 55, 0.16);
+  background: rgba(245, 197, 66, 0.18);
   transform: translateY(-2px);
+}
+
+.score-btn.selected {
+  border-color: var(--gold-primary);
+  background: linear-gradient(135deg, rgba(245, 197, 66, 0.3), rgba(147, 51, 234, 0.28));
+  color: var(--gold-light);
+}
+
+.score-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .match-log {
   margin-top: 1rem;
   padding: 0.7rem 0.9rem;
-  border-radius: var(--radius-sm);
-  background: rgba(9, 13, 22, 0.55);
+  border-radius: 4px;
+  background: rgba(7, 6, 13, 0.6);
   border: 1px solid var(--border-subtle);
   font-size: 0.82rem;
   color: var(--text-secondary);
@@ -483,10 +546,11 @@
 }
 
 .match-log-pill {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-subtle);
-  padding: 0.22rem 0.6rem;
-  border-radius: 999px;
+  font-family: var(--font-display);
+  background: rgba(147, 51, 234, 0.18);
+  border-left: 2px solid var(--gold-primary);
+  padding: 0.2rem 0.62rem;
+  border-radius: 2px 6px 2px 6px;
 }
 
 /* ================= TABLA EDITABLE DE JUGADORES ================= */
@@ -509,17 +573,18 @@
 }
 
 .admin-table thead th {
+  font-family: var(--font-display);
   text-align: left;
   padding: 0.7rem 0.65rem;
   font-size: 0.74rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   color: var(--text-muted);
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .admin-table tbody tr {
-  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  border-bottom: 1px solid rgba(192, 132, 252, 0.1);
 }
 
 .admin-table td {
@@ -533,8 +598,10 @@
 }
 
 .pts-input {
+  font-family: var(--font-display);
   width: 78px;
   font-weight: 700;
+  font-size: 0.95rem;
   text-align: center;
 }
 
@@ -546,11 +613,11 @@
 
 .pts-step-btn {
   cursor: pointer;
-  font-family: inherit;
-  font-size: 0.78rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
   font-weight: 700;
-  padding: 0.36rem 0.58rem;
-  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+  border-radius: 3px;
   border: 1px solid var(--border-subtle);
   background: rgba(255, 255, 255, 0.06);
   color: var(--text-primary);
@@ -565,7 +632,7 @@
 
 .pts-step-btn.plus-two:hover {
   border-color: var(--gold-primary);
-  background: rgba(212, 175, 55, 0.22);
+  background: rgba(245, 197, 66, 0.22);
   color: var(--gold-light);
 }
 
@@ -581,17 +648,18 @@
 }
 
 .delta-badge {
-  font-size: 0.73rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 0.16rem 0.45rem;
-  border-radius: 999px;
-  background: rgba(34, 197, 94, 0.16);
+  padding: 0.15rem 0.48rem;
+  clip-path: var(--cut-tag);
+  background: rgba(34, 197, 94, 0.18);
   color: #86efac;
   white-space: nowrap;
 }
 
 .delta-badge.negative {
-  background: rgba(239, 68, 68, 0.16);
+  background: rgba(239, 68, 68, 0.18);
   color: #fca5a5;
 }
 
@@ -610,10 +678,11 @@
 }
 
 .admin-event-item {
-  padding: 1rem;
-  border-radius: var(--radius-sm);
-  background: rgba(9, 13, 22, 0.55);
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-md);
+  background: rgba(7, 6, 13, 0.6);
   border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--purple-accent);
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
@@ -627,9 +696,11 @@
 }
 
 .admin-event-title {
+  font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.98rem;
+  font-size: 1rem;
   color: var(--text-primary);
+  margin-top: 0.35rem;
 }
 
 .admin-event-sub {
@@ -643,7 +714,7 @@
   flex-wrap: wrap;
 }
 
-/* ================= TORNEO / RONDAS SUIZAS ================= */
+/* ================= TORNEO / RONDAS SUIZAS (PLAYMAT ADMIN) ================= */
 .checkin-toolbar {
   display: flex;
   align-items: center;
@@ -654,7 +725,7 @@
 
 .checkin-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
   gap: 0.6rem;
 }
 
@@ -664,9 +735,9 @@
   grid-template-rows: auto auto;
   column-gap: 0.6rem;
   align-items: center;
-  padding: 0.65rem 0.8rem;
-  border-radius: var(--radius-sm);
-  background: rgba(9, 13, 22, 0.55);
+  padding: 0.68rem 0.85rem;
+  border-radius: 4px 12px 4px 12px;
+  background: rgba(7, 6, 13, 0.62);
   border: 1px solid var(--border-subtle);
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -678,7 +749,7 @@
 
 .checkin-item:has(input:checked) {
   border-color: var(--gold-primary);
-  background: rgba(212, 175, 55, 0.12);
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.24), rgba(245, 197, 66, 0.14));
 }
 
 .checkin-item input {
@@ -694,19 +765,19 @@
 }
 
 .checkin-deck {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.btn-gold-primary:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  color: var(--purple-accent);
 }
 
 .torneo-gestion {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+}
+
+.torneo-header-card {
+  border-top: 3px solid var(--cyan-accent);
 }
 
 .torneo-header-card .admin-card-title {
@@ -723,21 +794,24 @@
 .mesas-admin-list {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.88rem;
 }
 
 .mesa-card {
-  padding: 1rem;
-  border-radius: var(--radius-sm);
-  background: rgba(9, 13, 22, 0.55);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 1.05rem;
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(135deg, rgba(34, 211, 238, 0.07), transparent 50%, rgba(147, 51, 234, 0.1)),
+    rgba(7, 6, 13, 0.68);
+  border: 1px solid rgba(34, 211, 238, 0.4);
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.8rem;
 }
 
 .mesa-card.terminada {
   border-color: var(--border-subtle);
+  background: rgba(7, 6, 13, 0.55);
 }
 
 .mesa-card-top {
@@ -748,37 +822,45 @@
 }
 
 .mesa-numero {
-  font-size: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   color: var(--gold-primary);
 }
 
 .mesa-estado-badge {
+  font-family: var(--font-display);
   font-size: 0.72rem;
   font-weight: 700;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.2rem 0.65rem;
+  clip-path: var(--cut-tag);
 }
 
 .mesa-estado-badge.en-juego {
   background: var(--cyan-soft);
   color: var(--cyan-accent);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-left: 2px solid var(--cyan-accent);
 }
 
 .mesa-estado-badge.terminada {
-  background: rgba(212, 175, 55, 0.14);
+  background: rgba(245, 197, 66, 0.15);
   color: var(--gold-light);
-  border: 1px solid var(--border-gold);
+  border-left: 2px solid var(--gold-primary);
 }
 
 .mesa-jugadores {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 4px;
+  background: rgba(17, 14, 29, 0.72);
+  border: 1px solid rgba(192, 132, 252, 0.14);
 }
 
 .mesa-jugador {
@@ -792,32 +874,25 @@
 }
 
 .mesa-jugador small {
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-weight: 600;
   font-size: 0.75rem;
-  color: var(--text-muted);
+  color: var(--gold-primary);
 }
 
 .mesa-vs {
-  font-size: 0.75rem;
-  font-weight: 800;
-  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.18rem 0.5rem;
+  clip-path: var(--cut-tag);
+  background: rgba(147, 51, 234, 0.32);
+  color: var(--gold-light);
 }
 
 .mesa-bye-texto {
   font-size: 0.88rem;
   color: var(--text-secondary);
-}
-
-.score-btn.selected {
-  border-color: var(--gold-primary);
-  background: rgba(212, 175, 55, 0.25);
-  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.3);
-}
-
-.score-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  transform: none;
 }
 
 .ronda-historial {

@@ -10,11 +10,11 @@
   <title>Liga Yu-Gi-Oh! Paysandú | Comunidad RescueRiboh</title>
   <link rel="icon" type="image/jpeg" href="./img/logo-rescueriboh.jpg" />
 
-  <!-- Tipografías -->
+  <!-- Tipografías: Chakra Petch (HUD angular estilo Master Duel) + Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
 
@@ -61,10 +61,24 @@
   <div class="container layout-grid">
     <!-- CONTENIDO PRINCIPAL (MAIN) -->
     <main class="main-content">
-      <!-- SECCIÓN 1: CARRUSEL DE IMÁGENES E IDENTIDAD DE LA LIGA -->
-      <section id="galeria" class="section-block" aria-labelledby="titulo-galeria">
+      <!-- SECCIÓN 1: TORNEO EN VIVO (Prioridad #1 cuando hay torneo activo) -->
+      <section id="torneo-en-vivo" class="section-block area-torneo hidden" aria-labelledby="titulo-torneo-vivo">
         <div class="section-header">
-          <div>
+          <div class="hud-heading">
+            <span class="section-eyebrow live-eyebrow"><span class="live-dot" aria-hidden="true"></span> Duelos en Vivo</span>
+            <h2 id="titulo-torneo-vivo" class="section-title">Torneo en Curso</h2>
+            <p id="torneo-vivo-titulo" class="torneo-vivo-sub"></p>
+          </div>
+          <span id="torneo-vivo-ronda" class="section-pill pill-live"></span>
+        </div>
+
+        <div id="torneo-vivo-mesas" class="mesas-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- SECCIÓN 2: CARRUSEL DE IMÁGENES E IDENTIDAD DE LA LIGA -->
+      <section id="galeria" class="section-block area-galeria" aria-labelledby="titulo-galeria">
+        <div class="section-header">
+          <div class="hud-heading">
             <span class="section-eyebrow">Comunidad RescueRiboh</span>
             <h2 id="titulo-galeria" class="section-title">Espíritu y Dinámica de la Liga</h2>
           </div>
@@ -74,13 +88,13 @@
         <div class="carousel-wrapper">
           <div class="swiper tournament-swiper">
             <div class="swiper-wrapper">
-              <!-- Slide 1: Objetivos y Temporada Mensual (Podés cambiar src por una foto real ej: "./img/reunion-1.jpg") -->
+              <!-- Slide 1: Temporada y Comunidad RescueRiboh -->
               <div class="swiper-slide">
                 <article class="slide-card">
                   <img
                     class="slide-image"
-                    src="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 620'%3E%3Cdefs%3E%3ClinearGradient id='bg1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230c1222'/%3E%3Cstop offset='55%25' stop-color='%2316203a'/%3E%3Cstop offset='100%25' stop-color='%23281b3d'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fce38a'/%3E%3Cstop offset='100%25' stop-color='%23b88917'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='620' fill='url(%23bg1)'/%3E%3Cg stroke='%23d4af37' stroke-opacity='0.14' stroke-width='2' fill='none'%3E%3Ccircle cx='930' cy='255' r='215'/%3E%3Ccircle cx='930' cy='255' r='160'/%3E%3Cpolygon points='930,65 1110,360 750,360'/%3E%3Cpolygon points='930,445 1110,150 750,150'/%3E%3C/g%3E%3Cg transform='translate(745,115)'%3E%3Crect x='0' y='30' width='125' height='180' rx='10' transform='rotate(-12)' fill='%231d2948' stroke='url(%23gold)' stroke-width='3'/%3E%3Crect x='110' y='0' width='135' height='195' rx='10' fill='%23233259' stroke='url(%23gold)' stroke-width='3.5'/%3E%3Crect x='230' y='35' width='125' height='180' rx='10' transform='rotate(12)' fill='%231d2948' stroke='url(%23gold)' stroke-width='3'/%3E%3C/g%3E%3Ctext x='80' y='125' fill='%23fce38a' font-family='sans-serif' font-size='21' font-weight='700' letter-spacing='3.5'%3ECOMUNIDAD RESCUERIBOH • PAYSANDÚ%3C/text%3E%3Ctext x='80' y='198' fill='%23ffffff' font-family='serif' font-size='52' font-weight='700'%3ETorneos Mensuales%3C/text%3E%3Ctext x='80' y='262' fill='%23ffffff' font-family='serif' font-size='52' font-weight='700'%3E%26amp; Premios al TOP%3C/text%3E%3C/svg%3E"
-                    alt="Torneos mensuales de la Liga Yu-Gi-Oh! Paysandú"
+                    src="./img/carrusel-1-temporada.jpg"
+                    alt="Torneos mensuales de la Liga Yu-Gi-Oh! Paysandú y mascota RescueRiboh"
                   />
                   <div class="slide-overlay">
                     <span class="slide-tag">Temporada Oficial</span>
@@ -97,8 +111,8 @@
                 <article class="slide-card">
                   <img
                     class="slide-image"
-                    src="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 620'%3E%3Cdefs%3E%3ClinearGradient id='bg2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23091521'/%3E%3Cstop offset='50%25' stop-color='%23102a43'/%3E%3Cstop offset='100%25' stop-color='%230b132b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='620' fill='url(%23bg2)'/%3E%3Cg stroke='%2338bdf8' stroke-opacity='0.22' stroke-width='2' fill='none'%3E%3Crect x='640' y='95' width='90' height='125' rx='6'/%3E%3Crect x='750' y='95' width='90' height='125' rx='6'/%3E%3Crect x='860' y='95' width='90' height='125' rx='6'/%3E%3Crect x='970' y='95' width='90' height='125' rx='6'/%3E%3Crect x='640' y='245' width='90' height='125' rx='6'/%3E%3Crect x='750' y='245' width='90' height='125' rx='6'/%3E%3Crect x='860' y='245' width='90' height='125' rx='6'/%3E%3Crect x='970' y='245' width='90' height='125' rx='6'/%3E%3C/g%3E%3Ctext x='80' y='125' fill='%2338bdf8' font-family='sans-serif' font-size='21' font-weight='700' letter-spacing='3.5'%3EREGLAS OFICIALES • BANLIST AL DÍA%3C/text%3E%3Ctext x='80' y='198' fill='%23ffffff' font-family='serif' font-size='52' font-weight='700'%3ERondas Suizas de 50'%3C/text%3E%3Ctext x='80' y='258' fill='%23cbd5e1' font-family='sans-serif' font-size='26'%3E2 duelos ganados antes del tiempo definen el match%3C/text%3E%3C/svg%3E"
-                    alt="Modalidad de Rondas Suizas de 50 minutos con Banlist vigente"
+                    src="./img/carrusel-2-suizas.jpg"
+                    alt="Duelo en Rondas Suizas de 50 minutos con Banlist vigente"
                   />
                   <div class="slide-overlay">
                     <span class="slide-tag tag-cyan">Reglamento Oficial</span>
@@ -115,8 +129,8 @@
                 <article class="slide-card">
                   <img
                     class="slide-image"
-                    src="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 620'%3E%3Cdefs%3E%3ClinearGradient id='bg3' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231a140b'/%3E%3Cstop offset='50%25' stop-color='%232d2110'/%3E%3Cstop offset='100%25' stop-color='%23111625'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='620' fill='url(%23bg3)'/%3E%3Cg transform='translate(830,100)' stroke='%23fce38a' stroke-width='4' fill='none'%3E%3Cpath d='M50,40 H170 V115 C170,155 140,185 110,185 C80,185 50,155 50,115 Z' fill='%23d4af37' fill-opacity='0.2'/%3E%3Cpath d='M50,60 H20 C20,105 35,125 55,130'/%3E%3Cpath d='M170,60 H200 C200,105 185,125 165,130'/%3E%3Cline x1='110' y1='185' x2='110' y2='235'/%3E%3Crect x='65' y='235' width='90' height='24' rx='4' fill='%23d4af37' fill-opacity='0.3'/%3E%3C/g%3E%3Ctext x='80' y='125' fill='%23fce38a' font-family='sans-serif' font-size='21' font-weight='700' letter-spacing='3.5'%3ESISTEMA DE PUNTOS INCLUSIVO%3C/text%3E%3Ctext x='80' y='198' fill='%23ffffff' font-family='serif' font-size='52' font-weight='700'%3ECada Duelo Ganado Suma%3C/text%3E%3Ctext x='80' y='258' fill='%23cbd5e1' font-family='sans-serif' font-size='26'%3ESumás puntos para la liga aun sin ganar el match%3C/text%3E%3C/svg%3E"
-                    alt="Sistema de puntos por cada duelo ganado durante la jornada"
+                    src="./img/carrusel-3-puntos.jpg"
+                    alt="Cartas holográficas simbolizando puntos por cada duelo ganado"
                   />
                   <div class="slide-overlay">
                     <span class="slide-tag">Puntaje por Duelo</span>
@@ -133,8 +147,8 @@
                 <article class="slide-card">
                   <img
                     class="slide-image"
-                    src="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 620'%3E%3Cdefs%3E%3ClinearGradient id='bg4' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b1026'/%3E%3Cstop offset='55%25' stop-color='%232e1a47'/%3E%3Cstop offset='100%25' stop-color='%23111827'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='620' fill='url(%23bg4)'/%3E%3Cg transform='translate(830,95)' stroke='%23c084fc' stroke-opacity='0.65' stroke-width='3.5' fill='none'%3E%3Ccircle cx='110' cy='135' r='105'/%3E%3Ccircle cx='110' cy='135' r='82' stroke-dasharray='8 8'/%3E%3Cline x1='110' y1='135' x2='110' y2='75'/%3E%3Cline x1='110' y1='135' x2='155' y2='160'/%3E%3C/g%3E%3Ctext x='80' y='125' fill='%23d8b4fe' font-family='sans-serif' font-size='21' font-weight='700' letter-spacing='3.5'%3EROTACIÓN TOP 3 %26amp; FECHAS EN CONJUNTO%3C/text%3E%3Ctext x='80' y='198' fill='%23ffffff' font-family='serif' font-size='52' font-weight='700'%3EDiversidad de Decks%3C/text%3E%3Ctext x='80' y='258' fill='%23cbd5e1' font-family='sans-serif' font-size='26'%3EEl TOP 3 de cada fecha juega un deck diferente en la próxima%3C/text%3E%3C/svg%3E"
-                    alt="Rotación de decks para el TOP 3 y coordinación con RescueRiboh"
+                    src="./img/carrusel-4-decks.jpg"
+                    alt="Mazos variados representando rotación de decks para el TOP 3"
                   />
                   <div class="slide-overlay">
                     <span class="slide-tag tag-purple">Consideraciones Especiales</span>
@@ -155,69 +169,10 @@
         </div>
       </section>
 
-      <!-- SECCIÓN 2: BASES Y CONSIDERACIONES DE LA LIGA -->
-      <section id="bases" class="section-block" aria-labelledby="titulo-bases">
-        <div class="section-header">
-          <div>
-            <span class="section-eyebrow">Reglamento de Temporada</span>
-            <h2 id="titulo-bases" class="section-title">Bases de la Liga Paysandú</h2>
-          </div>
-          <span class="section-pill">Banlist Oficial al Día</span>
-        </div>
-
-        <div class="rules-grid">
-          <article class="rule-card">
-            <span class="rule-number">01</span>
-            <h3 class="rule-title">Torneos Mensuales y Temporada</h3>
-            <p class="rule-text">
-              Buscamos promover el juego competitivo en Paysandú, mejorar el nivel de la comunidad y sostener la participación en reuniones. Cada torneo mensual otorga puntos acumulables hasta el cierre de Temporada, donde se premia al <strong>TOP</strong> de la tabla final.
-            </p>
-          </article>
-
-          <article class="rule-card">
-            <span class="rule-number">02</span>
-            <h3 class="rule-title">Rondas Suizas de 50 Minutos</h3>
-            <p class="rule-text">
-              Los decks deben respetar la <strong>Banlist válida al día de la fecha</strong> y las reglas oficiales. Se juega en rondas Suizas de <strong>50 minutos</strong>: quien gane dos duelos antes del tiempo gana el match; en caso contrario, <strong>ambos jugadores pierden</strong>.
-            </p>
-          </article>
-
-          <article class="rule-card">
-            <span class="rule-number">03</span>
-            <h3 class="rule-title">Puntos por Duelo Ganado</h3>
-            <p class="rule-text">
-              Para valorar distintos niveles de juego y potencias de deck, los puntos de liga se obtienen <strong>por cada duelo ganado durante la fecha</strong> y no solo por ganar el match o por la posición final. Aun sin ganar un match podés sumar puntos.
-            </p>
-          </article>
-
-          <article class="rule-card">
-            <span class="rule-number">04</span>
-            <h3 class="rule-title">Rotación TOP 3 y Fechas RescueRiboh</h3>
-            <p class="rule-text">
-              Quienes logren entrar al <strong>TOP 3 de una fecha</strong> deberán usar un <strong>deck diferente</strong> en la siguiente fecha en la que participen (a buena voluntad y criterio del jugador). Día y horario se deciden en conjunto con la comunidad <strong>RescueRiboh</strong>.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <!-- SECCIÓN 3: TORNEO EN VIVO (visible solo si data/torneo.json tiene torneoActivo: true) -->
-      <section id="torneo-en-vivo" class="section-block hidden" aria-labelledby="titulo-torneo-vivo">
-        <div class="section-header">
-          <div>
-            <span class="section-eyebrow live-eyebrow"><span class="live-dot" aria-hidden="true"></span> En vivo</span>
-            <h2 id="titulo-torneo-vivo" class="section-title">Torneo en Curso</h2>
-            <p id="torneo-vivo-titulo" class="torneo-vivo-sub"></p>
-          </div>
-          <span id="torneo-vivo-ronda" class="section-pill"></span>
-        </div>
-
-        <div id="torneo-vivo-mesas" class="mesas-grid" aria-live="polite"></div>
-      </section>
-
-      <!-- SECCIÓN 4: PRÓXIMOS EVENTOS -->
-      <section id="eventos" class="section-block" aria-labelledby="titulo-eventos">
+      <!-- SECCIÓN 3: PRÓXIMOS EVENTOS -->
+      <section id="eventos" class="section-block area-eventos" aria-labelledby="titulo-eventos">
         <div class="section-header events-header">
-          <div>
+          <div class="hud-heading">
             <span class="section-eyebrow">Calendario Comunitario</span>
             <h2 id="titulo-eventos" class="section-title">Próximas Fechas y Reuniones</h2>
           </div>
@@ -235,10 +190,67 @@
           <div class="loading-state">Cargando próximas fechas de la comunidad...</div>
         </div>
       </section>
+
+      <!-- SECCIÓN 4: BASES Y CONSIDERACIONES DE LA LIGA (Compactas y con guiño a marcos de cartas TCG) -->
+      <section id="bases" class="section-block area-bases" aria-labelledby="titulo-bases">
+        <div class="section-header">
+          <div class="hud-heading">
+            <span class="section-eyebrow">Reglamento de Temporada</span>
+            <h2 id="titulo-bases" class="section-title">Bases de la Liga Paysandú</h2>
+          </div>
+          <span class="section-pill">Banlist Oficial al Día</span>
+        </div>
+
+        <div class="rules-grid">
+          <details class="rule-card card-type-effect" open>
+            <summary class="rule-summary">
+              <span class="rule-number">01</span>
+              <span class="rule-title">Torneos Mensuales y Temporada</span>
+              <span class="rule-chevron" aria-hidden="true"></span>
+            </summary>
+            <p class="rule-text">
+              Buscamos promover el juego competitivo en Paysandú, mejorar el nivel de la comunidad y sostener la participación en reuniones. Cada torneo mensual otorga puntos acumulables hasta el cierre de Temporada, donde se premia al <strong>TOP</strong> de la tabla final.
+            </p>
+          </details>
+
+          <details class="rule-card card-type-spell" open>
+            <summary class="rule-summary">
+              <span class="rule-number">02</span>
+              <span class="rule-title">Rondas Suizas de 50 Minutos</span>
+              <span class="rule-chevron" aria-hidden="true"></span>
+            </summary>
+            <p class="rule-text">
+              Los decks deben respetar la <strong>Banlist válida al día de la fecha</strong> y las reglas oficiales. Se juega en rondas Suizas de <strong>50 minutos</strong>: quien gane dos duelos antes del tiempo gana el match; en caso contrario, <strong>ambos jugadores pierden</strong>.
+            </p>
+          </details>
+
+          <details class="rule-card card-type-synchro" open>
+            <summary class="rule-summary">
+              <span class="rule-number">03</span>
+              <span class="rule-title">Puntos por Duelo Ganado</span>
+              <span class="rule-chevron" aria-hidden="true"></span>
+            </summary>
+            <p class="rule-text">
+              Para valorar distintos niveles de juego y potencias de deck, los puntos de liga se obtienen <strong>por cada duelo ganado durante la fecha</strong> y no solo por ganar el match o por la posición final. Aun sin ganar un match podés sumar puntos.
+            </p>
+          </details>
+
+          <details class="rule-card card-type-trap" open>
+            <summary class="rule-summary">
+              <span class="rule-number">04</span>
+              <span class="rule-title">Rotación TOP 3 y Fechas RescueRiboh</span>
+              <span class="rule-chevron" aria-hidden="true"></span>
+            </summary>
+            <p class="rule-text">
+              Quienes logren entrar al <strong>TOP 3 de una fecha</strong> deberán usar un <strong>deck diferente</strong> en la siguiente fecha en la que participen (a buena voluntad y criterio del jugador). Día y horario se deciden en conjunto con la comunidad <strong>RescueRiboh</strong>.
+            </p>
+          </details>
+        </div>
+      </section>
     </main>
 
     <!-- ================= BARRA LATERAL (ASIDE - RANKING) ================= -->
-    <aside id="ranking" class="sidebar" aria-labelledby="titulo-ranking">
+    <aside id="ranking" class="sidebar area-ranking" aria-labelledby="titulo-ranking">
       <div class="ranking-panel">
         <div class="ranking-header">
           <div class="ranking-title-row">

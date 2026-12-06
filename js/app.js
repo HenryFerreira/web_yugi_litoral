@@ -9,7 +9,6 @@ document.addEventListener('DOMContentLoaded', () => {
   aplicarConfiguracion();
   ajustarBasesCompactasMovil();
   inicializarCarrusel();
-  cargarTorneoVivo();
   cargarEventos();
   cargarRanking();
 });
@@ -171,133 +170,7 @@ function inicializarCarrusel() {
   }
 }
 
-/* ================= 2. TORNEO EN VIVO (data/torneo.json) ================= */
-
-const INTERVALO_TORNEO_MS = 60000;
-let temporizadorTorneo = null;
-
-async function cargarTorneoVivo() {
-  const seccion = document.getElementById('torneo-en-vivo');
-  if (!seccion) return;
-
-  try {
-    const respuesta = await fetch(`./data/torneo.json?t=${Date.now()}`, { cache: 'no-cache' });
-    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
-    const torneo = await respuesta.json();
-
-    if (!torneo || !torneo.torneoActivo) {
-      seccion.classList.add('hidden');
-      detenerRefrescoTorneo();
-      return;
-    }
-
-    renderizarTorneoVivo(torneo);
-    seccion.classList.remove('hidden');
-
-    // Mientras haya torneo activo, refresca solo cada minuto
-    if (!temporizadorTorneo) {
-      temporizadorTorneo = setInterval(cargarTorneoVivo, INTERVALO_TORNEO_MS);
-    }
-  } catch (error) {
-    // Sin torneo.json o con error: la sección simplemente no se muestra
-    console.warn('Torneo en vivo no disponible:', error);
-    seccion.classList.add('hidden');
-    detenerRefrescoTorneo();
-  }
-}
-
-function detenerRefrescoTorneo() {
-  if (temporizadorTorneo) {
-    clearInterval(temporizadorTorneo);
-    temporizadorTorneo = null;
-  }
-}
-
-function calcularMaxRondasPublico(cantidadJugadores) {
-  const n = Number(cantidadJugadores) || 0;
-  if (n < 2) return 0;
-  if (n === 2) return 1;
-  if (n === 3) return 2;
-  if (n <= 8) return 3;
-  return Math.ceil(Math.log2(n));
-}
-
-function renderizarTorneoVivo(torneo) {
-  const rondas = Array.isArray(torneo.rondas) ? torneo.rondas : [];
-  const ronda = rondas.length ? rondas[rondas.length - 1] : null;
-  const totalParticipantes = Array.isArray(torneo.participantes) ? torneo.participantes.length : 0;
-  const maxRondas = Number(torneo.maxRondas) || calcularMaxRondasPublico(totalParticipantes);
-  const contenedor = document.getElementById('torneo-vivo-mesas');
-
-  document.getElementById('torneo-vivo-titulo').textContent = torneo.titulo || '';
-  document.getElementById('torneo-vivo-ronda').textContent = ronda
-    ? maxRondas
-      ? `Ronda ${ronda.numero} de ${maxRondas}`
-      : `Ronda ${ronda.numero}`
-    : 'Check-in';
-
-  if (!ronda || !Array.isArray(ronda.mesas) || !ronda.mesas.length) {
-    contenedor.innerHTML =
-      '<div class="empty-state">Check-in cerrado. En breve se publican los emparejamientos de la Ronda 1.</div>';
-    return;
-  }
-
-  contenedor.innerHTML = ronda.mesas
-    .map((m) => {
-      const numMesa = String(m.mesa).padStart(2, '0');
-      if (!m.j2) {
-        return `
-          <article class="mesa-item terminada">
-            <div class="mesa-item-top">
-              <span class="mesa-item-numero">Mesa ${escaparHTML(numMesa)}</span>
-              <span class="mesa-status terminada">Bye (+2)</span>
-            </div>
-            <p class="mesa-item-jugadores"><strong>${escaparHTML(m.j1)}</strong> avanza con descanso esta ronda</p>
-          </article>
-        `;
-      }
-
-      const terminada = Boolean(m.resultado);
-      const ganaJ1 = m.resultado === '2-0' || m.resultado === '2-1';
-      const ganaJ2 = m.resultado === '1-2' || m.resultado === '0-2';
-
-      const textoEstado = !terminada
-        ? 'En duelo'
-        : m.resultado === 'empate'
-        ? 'Doble Derrota'
-        : 'Finalizada';
-
-      const marcadorCentro = !terminada
-        ? 'VS'
-        : m.resultado === 'empate'
-        ? '0 - 0'
-        : escaparHTML(m.resultado.replace('-', ' : '));
-
-      const claseIzq = terminada ? (ganaJ1 ? 'winner' : 'loser') : '';
-      const claseDer = terminada ? (ganaJ2 ? 'winner' : 'loser') : '';
-
-      return `
-        <article class="mesa-item ${terminada ? 'terminada' : ''}">
-          <div class="mesa-item-top">
-            <span class="mesa-item-numero">Mesa ${escaparHTML(numMesa)}</span>
-            <span class="mesa-status ${terminada ? 'terminada' : 'en-curso'}">${textoEstado}</span>
-          </div>
-          <div class="playmat-duel">
-            <div class="duelist-side side-left ${claseIzq}">
-              <span class="duelist-name">${escaparHTML(m.j1)}</span>
-            </div>
-            <span class="duel-clash-badge">${marcadorCentro}</span>
-            <div class="duelist-side side-right ${claseDer}">
-              <span class="duelist-name">${escaparHTML(m.j2)}</span>
-            </div>
-          </div>
-        </article>
-      `;
-    })
-    .join('');
-}
-
-/* ================= 3. PRÓXIMOS EVENTOS (data/eventos.json) ================= */
+/* ================= 2. PRÓXIMOS EVENTOS (data/eventos.json) ================= */
 
 async function cargarEventos() {
   const contenedor = document.getElementById('eventos-contenedor');
@@ -409,7 +282,7 @@ function renderizarEventos(eventos, contenedor, esFiltroActivo) {
     .join('');
 }
 
-/* ================= 4. RANKING DE LA LIGA (data/ranking.json) ================= */
+/* ================= 3. RANKING DE LA LIGA (data/ranking.json) ================= */
 
 async function cargarRanking() {
   const tbody = document.getElementById('ranking-tbody');

@@ -1110,7 +1110,7 @@ function generarSiguienteRonda() {
   actualizarEstadoCambios('torneo', true);
   renderizarTorneo();
   mostrarAlerta(
-    `Ronda ${torneo.rondaActual} de ${maxRondas} generada (${mesas.length} mesa/s). Guardá el torneo para publicarla en la web.`,
+    `Ronda ${torneo.rondaActual} de ${maxRondas} generada (${mesas.length} mesa/s). Cargá los resultados de cada mesa.`,
     'info'
   );
 }
@@ -1197,7 +1197,7 @@ async function finalizarTorneo() {
   renderizarTorneo();
 
   // 3. Persistir ambos archivos
-  const botones = ['btn-finalizar-torneo', 'btn-guardar-torneo', 'btn-guardar-ranking'].map((id) =>
+  const botones = ['btn-finalizar-torneo', 'btn-guardar-ranking'].map((id) =>
     document.getElementById(id)
   );
   botones.forEach((b) => {
@@ -1211,7 +1211,7 @@ async function finalizarTorneo() {
     mostrarAlerta('¡Torneo cerrado! Los puntos ya están en el Ranking general y se verán en la web en ~1 minuto.', 'success');
   } catch (error) {
     mostrarAlerta(
-      `Los puntos se transfirieron en el panel, pero falló el guardado: ${error.message} Usá los botones "Guardar" de Ranking y Torneo para reintentar.`,
+      `Los puntos se transfirieron en el panel, pero falló el guardado: ${error.message} Usá el botón "Guardar Ranking en GitHub" para reintentar.`,
       'error'
     );
   } finally {
@@ -1227,6 +1227,10 @@ function renderizarTorneo() {
   const torneo = estado.torneo;
   document.getElementById('torneo-checkin').classList.toggle('hidden', torneo.torneoActivo);
   document.getElementById('torneo-gestion').classList.toggle('hidden', !torneo.torneoActivo);
+
+  // El botón de cerrar torneo solo se habilita si hay torneo activo
+  const btnCerrar = document.getElementById('btn-finalizar-torneo');
+  if (btnCerrar) btnCerrar.disabled = !torneo.torneoActivo;
 
   if (!torneo.torneoActivo) {
     renderizarCheckin();
@@ -1779,21 +1783,6 @@ function configurarEventosUI() {
     const boton = e.target.closest('.score-btn[data-mesa]');
     if (!boton) return;
     registrarResultadoTorneo(Number(boton.dataset.mesa), boton.dataset.res);
-  });
-
-  document.getElementById('btn-guardar-torneo').addEventListener('click', async (e) => {
-    const boton = e.currentTarget;
-    try {
-      boton.disabled = true;
-      boton.textContent = 'Guardando en GitHub...';
-      await guardarTorneoEnGitHub();
-      mostrarAlerta('¡Torneo guardado en GitHub! Las mesas se verán en la web pública en ~1 minuto.', 'success');
-    } catch (error) {
-      mostrarAlerta(error.message, 'error');
-    } finally {
-      boton.disabled = false;
-      boton.textContent = 'Guardar Torneo en GitHub';
-    }
   });
 
   // Advertencia al cerrar pestaña con cambios sin guardar

@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T19:58:56.202Z",
+  "guardadoEn": "2026-12-09T19:59:06.943Z",
   "rondaActual": 2,
   "maxRondas": 4,
   "participantes": [
@@ -23,7 +23,7 @@
       "deck": "Raidraptors",
       "puntos": 2,
       "victorias": 1,
-      "derrotas": 0
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-eduardo",
@@ -61,8 +61,8 @@
       "jugadorId": "jug-henry",
       "nombre": "Henry",
       "deck": "Maliss",
-      "puntos": 2,
-      "victorias": 1,
+      "puntos": 4,
+      "victorias": 2,
       "derrotas": 0
     },
     {
@@ -133,7 +133,7 @@
           "mesa": 1,
           "j1Id": "jug-dariel",
           "j2Id": "jug-henry",
-          "resultado": null
+          "resultado": "0-2"
         },
         {
           "mesa": 2,

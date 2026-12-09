@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T19:57:48.547Z",
+  "guardadoEn": "2026-12-09T19:58:00.989Z",
   "rondaActual": 1,
   "maxRondas": 4,
   "participantes": [
@@ -13,9 +13,9 @@
       "jugadorId": "jug-bautista",
       "nombre": "Bautista",
       "deck": "Mimighoul",
-      "puntos": 0,
+      "puntos": 1,
       "victorias": 0,
-      "derrotas": 0
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-dariel",
@@ -61,16 +61,16 @@
       "jugadorId": "jug-henry",
       "nombre": "Henry",
       "deck": "Maliss",
-      "puntos": 0,
-      "victorias": 0,
+      "puntos": 2,
+      "victorias": 1,
       "derrotas": 0
     },
     {
       "jugadorId": "jug-mauro",
       "nombre": "Mauro",
       "deck": "Labrynth",
-      "puntos": 0,
-      "victorias": 0,
+      "puntos": 2,
+      "victorias": 1,
       "derrotas": 0
     },
     {
@@ -85,9 +85,9 @@
       "jugadorId": "jug-yesti",
       "nombre": "Yesti",
       "deck": "Mikanko",
-      "puntos": 0,
+      "puntos": 1,
       "victorias": 0,
-      "derrotas": 0
+      "derrotas": 1
     }
   ],
   "rondas": [
@@ -116,13 +116,13 @@
           "mesa": 4,
           "j1Id": "jug-mauro",
           "j2Id": "jug-bautista",
-          "resultado": null
+          "resultado": "2-1"
         },
         {
           "mesa": 5,
           "j1Id": "jug-yesti",
           "j2Id": "jug-henry",
-          "resultado": null
+          "resultado": "1-2"
         }
       ]
     }

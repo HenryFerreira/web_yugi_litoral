@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T20:00:50.587Z",
+  "guardadoEn": "2026-12-09T20:00:56.261Z",
   "rondaActual": 4,
   "maxRondas": 4,
   "participantes": [
@@ -39,7 +39,7 @@
       "deck": "Fairy Tail Charmer",
       "puntos": 3,
       "victorias": 1,
-      "derrotas": 2
+      "derrotas": 3
     },
     {
       "jugadorId": "jug-fernando",
@@ -85,8 +85,8 @@
       "jugadorId": "jug-yesti",
       "nombre": "Yesti",
       "deck": "Mikanko",
-      "puntos": 3,
-      "victorias": 1,
+      "puntos": 5,
+      "victorias": 2,
       "derrotas": 2
     }
   ],
@@ -221,7 +221,7 @@
           "mesa": 4,
           "j1Id": "jug-fede",
           "j2Id": "jug-yesti",
-          "resultado": null
+          "resultado": "0-2"
         },
         {
           "mesa": 5,

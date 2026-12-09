@@ -1,0 +1,22 @@
+# ================= DATOS LOCALES =================
+# Los JSON de /data se gestionan desde el panel (API de GitHub) y no deben
+# subirse desde la copia local. La fuente de verdad vive en el repositorio.
+/data/
+
+# ================= DEPENDENCIAS =================
+node_modules/
+
+# ================= SISTEMA OPERATIVO =================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ================= EDITORES =================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ================= LOGS Y TEMPORALES =================
+*.log
+npm-debug.log*

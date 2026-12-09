@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T20:00:59.811Z",
+  "guardadoEn": "2026-12-09T20:01:03.891Z",
   "rondaActual": 4,
   "maxRondas": 4,
   "participantes": [
@@ -61,9 +61,9 @@
       "jugadorId": "jug-henry",
       "nombre": "Henry",
       "deck": "Maliss",
-      "puntos": 5,
+      "puntos": 6,
       "victorias": 2,
-      "derrotas": 1
+      "derrotas": 2
     },
     {
       "jugadorId": "jug-mauro",
@@ -77,8 +77,8 @@
       "jugadorId": "jug-maxi",
       "nombre": "Maxi",
       "deck": "DoomZ",
-      "puntos": 5,
-      "victorias": 2,
+      "puntos": 7,
+      "victorias": 3,
       "derrotas": 1
     },
     {
@@ -209,7 +209,7 @@
           "mesa": 2,
           "j1Id": "jug-henry",
           "j2Id": "jug-maxi",
-          "resultado": null
+          "resultado": "1-2"
         },
         {
           "mesa": 3,

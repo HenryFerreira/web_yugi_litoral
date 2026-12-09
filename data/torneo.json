@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T19:59:53.571Z",
+  "guardadoEn": "2026-12-09T19:59:57.014Z",
   "rondaActual": 3,
   "maxRondas": 4,
   "participantes": [
@@ -29,8 +29,8 @@
       "jugadorId": "jug-eduardo",
       "nombre": "Eduardo",
       "deck": "Mitsurugi",
-      "puntos": 3,
-      "victorias": 1,
+      "puntos": 5,
+      "victorias": 2,
       "derrotas": 1
     },
     {
@@ -71,7 +71,7 @@
       "deck": "Labrynth",
       "puntos": 3,
       "victorias": 1,
-      "derrotas": 1
+      "derrotas": 2
     },
     {
       "jugadorId": "jug-maxi",
@@ -180,7 +180,7 @@
           "mesa": 3,
           "j1Id": "jug-mauro",
           "j2Id": "jug-eduardo",
-          "resultado": null
+          "resultado": "0-2"
         },
         {
           "mesa": 4,

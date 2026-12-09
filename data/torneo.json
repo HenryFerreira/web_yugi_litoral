@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T19:58:44.780Z",
+  "guardadoEn": "2026-12-09T19:58:47.998Z",
   "rondaActual": 2,
   "maxRondas": 4,
   "participantes": [
@@ -29,8 +29,8 @@
       "jugadorId": "jug-eduardo",
       "nombre": "Eduardo",
       "deck": "Mitsurugi",
-      "puntos": 1,
-      "victorias": 0,
+      "puntos": 3,
+      "victorias": 1,
       "derrotas": 1
     },
     {
@@ -39,7 +39,7 @@
       "deck": "Fairy Tail Charmer",
       "puntos": 1,
       "victorias": 0,
-      "derrotas": 1
+      "derrotas": 2
     },
     {
       "jugadorId": "jug-fernando",
@@ -151,7 +151,7 @@
           "mesa": 4,
           "j1Id": "jug-fede",
           "j2Id": "jug-eduardo",
-          "resultado": null
+          "resultado": "0-2"
         },
         {
           "mesa": 5,

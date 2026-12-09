@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T20:01:03.891Z",
+  "guardadoEn": "2026-12-09T20:01:06.809Z",
   "rondaActual": 4,
   "maxRondas": 4,
   "participantes": [
@@ -29,9 +29,9 @@
       "jugadorId": "jug-eduardo",
       "nombre": "Eduardo",
       "deck": "Mitsurugi",
-      "puntos": 5,
+      "puntos": 6,
       "victorias": 2,
-      "derrotas": 1
+      "derrotas": 2
     },
     {
       "jugadorId": "jug-fede",
@@ -53,8 +53,8 @@
       "jugadorId": "jug-frank",
       "nombre": "Frank",
       "deck": "Sky Striker",
-      "puntos": 6,
-      "victorias": 3,
+      "puntos": 8,
+      "victorias": 4,
       "derrotas": 0
     },
     {
@@ -203,7 +203,7 @@
           "mesa": 1,
           "j1Id": "jug-frank",
           "j2Id": "jug-eduardo",
-          "resultado": null
+          "resultado": "2-1"
         },
         {
           "mesa": 2,

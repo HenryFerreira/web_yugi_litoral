@@ -5,8 +5,8 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T19:57:41.703Z",
-  "rondaActual": 0,
+  "guardadoEn": "2026-12-09T19:57:48.547Z",
+  "rondaActual": 1,
   "maxRondas": 4,
   "participantes": [
     {
@@ -90,6 +90,42 @@
       "derrotas": 0
     }
   ],
-  "rondas": [],
+  "rondas": [
+    {
+      "numero": 1,
+      "mesas": [
+        {
+          "mesa": 1,
+          "j1Id": "jug-eduardo",
+          "j2Id": "jug-maxi",
+          "resultado": null
+        },
+        {
+          "mesa": 2,
+          "j1Id": "jug-dariel",
+          "j2Id": "jug-fede",
+          "resultado": null
+        },
+        {
+          "mesa": 3,
+          "j1Id": "jug-frank",
+          "j2Id": "jug-fernando",
+          "resultado": null
+        },
+        {
+          "mesa": 4,
+          "j1Id": "jug-mauro",
+          "j2Id": "jug-bautista",
+          "resultado": null
+        },
+        {
+          "mesa": 5,
+          "j1Id": "jug-yesti",
+          "j2Id": "jug-henry",
+          "resultado": null
+        }
+      ]
+    }
+  ],
   "excepcionesDeck": []
 }

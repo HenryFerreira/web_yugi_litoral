@@ -1,63 +1,74 @@
 {
-  "temporada": "Temporada Activa — Liga Paysandú",
+  "version": 2,
+  "temporada": "2026-2027",
   "ultimaActualizacion": "01/12/2026",
   "corteTop": 3,
   "jugadores": [
     {
+      "id": "jug-frank",
       "posicion": 1,
       "nombre": "Frank",
       "puntos": 8,
       "deck": "Sky Striker"
     },
     {
+      "id": "jug-maxi",
       "posicion": 2,
       "nombre": "Maxi",
       "puntos": 6,
       "deck": "DoomZ"
     },
     {
+      "id": "jug-fernando",
       "posicion": 3,
       "nombre": "Fernando",
       "puntos": 6,
       "deck": "Branded"
     },
     {
+      "id": "jug-eduardo",
       "posicion": 4,
       "nombre": "Eduardo",
       "puntos": 5,
       "deck": "Mitsurugi"
     },
     {
+      "id": "jug-yesti",
       "posicion": 5,
       "nombre": "Yesti",
       "puntos": 5,
       "deck": "Mikanko"
     },
     {
+      "id": "jug-henry",
       "posicion": 6,
       "nombre": "Henry",
       "puntos": 5,
       "deck": "Azamina White Forest"
     },
     {
+      "id": "jug-mauro",
       "posicion": 7,
       "nombre": "Mauro",
       "puntos": 4,
       "deck": "Labrynth"
     },
     {
+      "id": "jug-dariel",
       "posicion": 8,
       "nombre": "Dáriel",
       "puntos": 3,
       "deck": "Raidraptors"
     },
     {
+      "id": "jug-fede",
       "posicion": 9,
       "nombre": "Fede",
       "puntos": 3,
       "deck": "Fairy Tail Charmer"
     },
     {
+      "id": "jug-bautista",
       "posicion": 10,
       "nombre": "Bautista",
       "puntos": 1,

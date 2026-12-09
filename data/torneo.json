@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T19:58:52.834Z",
+  "guardadoEn": "2026-12-09T19:58:56.202Z",
   "rondaActual": 2,
   "maxRondas": 4,
   "participantes": [
@@ -53,8 +53,8 @@
       "jugadorId": "jug-frank",
       "nombre": "Frank",
       "deck": "Sky Striker",
-      "puntos": 2,
-      "victorias": 1,
+      "puntos": 4,
+      "victorias": 2,
       "derrotas": 0
     },
     {
@@ -77,9 +77,9 @@
       "jugadorId": "jug-maxi",
       "nombre": "Maxi",
       "deck": "DoomZ",
-      "puntos": 2,
+      "puntos": 3,
       "victorias": 1,
-      "derrotas": 0
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-yesti",
@@ -139,7 +139,7 @@
           "mesa": 2,
           "j1Id": "jug-maxi",
           "j2Id": "jug-frank",
-          "resultado": null
+          "resultado": "1-2"
         },
         {
           "mesa": 3,

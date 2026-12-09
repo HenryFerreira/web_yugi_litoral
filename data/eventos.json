@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "eventos": [
     {
       "id": "fecha-mensual-de-diciembre-liga-paysandu",
       "titulo": "Fecha Mensual de Diciembre - Liga Paysandú",
-      "fecha": "Domingo 20 de Diciembre",
+      "fechaISO": "2026-12-20",
       "horario": "09:30",
       "lugar": "Paysandú - A definir por la comunidad RescueRiboh",
       "formato": "Fecha de Liga",

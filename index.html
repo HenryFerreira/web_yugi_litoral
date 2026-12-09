@@ -52,6 +52,7 @@
         <a href="#bases" class="nav-link">Bases</a>
         <a href="#eventos" class="nav-link">Próximas Fechas</a>
         <a href="#ranking" class="nav-link">Ranking</a>
+        <a href="./historial.html" class="nav-link">Historial</a>
         <a href="#contacto" id="config-nav-cta" class="nav-link nav-cta">Comunidad RescueRiboh</a>
       </nav>
     </div>
@@ -62,7 +63,7 @@
     <!-- CONTENIDO PRINCIPAL (MAIN) -->
     <main class="main-content">
       <!-- SECCIÓN 1: CARRUSEL DE IMÁGENES E IDENTIDAD DE LA LIGA -->
-      <section id="galeria" class="section-block area-galeria" class="section-block area-galeria" aria-labelledby="titulo-galeria">
+      <section id="galeria" class="section-block area-galeria" aria-labelledby="titulo-galeria">
         <div class="section-header">
           <div class="hud-heading">
             <span class="section-eyebrow">Comunidad RescueRiboh</span>
@@ -165,9 +166,9 @@
 
           <!-- Filtros rápidos por tipo de encuentro -->
           <div class="filter-group" role="group" aria-label="Filtrar eventos">
-            <button type="button" class="filter-btn active" data-formato="todos">Todos</button>
-            <button type="button" class="filter-btn" data-formato="Liga">Fecha de Liga</button>
-            <button type="button" class="filter-btn" data-formato="Reunión">Reuniones</button>
+            <button type="button" class="filter-btn active" data-formato="todos" aria-pressed="true">Todos</button>
+            <button type="button" class="filter-btn" data-formato="Liga" aria-pressed="false">Fecha de Liga</button>
+            <button type="button" class="filter-btn" data-formato="Reunión" aria-pressed="false">Reuniones</button>
           </div>
         </div>
 
@@ -177,7 +178,22 @@
         </div>
       </section>
 
-      <!-- SECCIÓN 3: BASES Y CONSIDERACIONES DE LA LIGA (Compactas y con guiño a marcos de cartas TCG) -->
+      <!-- SECCIÓN 3: RESUMEN DEL HISTORIAL DE TORNEOS -->
+      <section id="historial" class="section-block area-historial" aria-labelledby="titulo-historial">
+        <div class="section-header">
+          <div class="hud-heading">
+            <span class="section-eyebrow">Memoria de la Liga</span>
+            <h2 id="titulo-historial" class="section-title">Últimas Fechas Jugadas</h2>
+          </div>
+          <a href="./historial.html" class="section-pill history-link">Ver historial completo</a>
+        </div>
+
+        <div id="historial-preview" class="history-preview-grid" aria-live="polite">
+          <div class="loading-state">Cargando historial de torneos...</div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 4: BASES Y CONSIDERACIONES DE LA LIGA (Compactas y con guiño a marcos de cartas TCG) -->
       <section id="bases" class="section-block area-bases" aria-labelledby="titulo-bases">
         <div class="section-header">
           <div class="hud-heading">
@@ -349,6 +365,8 @@
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
   <!-- Configuración global sincrónica -->
   <script src="./js/config.js"></script>
+  <!-- Lógica de dominio compartida -->
+  <script src="./js/core.js"></script>
   <!-- Lógica principal Vanilla JS -->
   <script src="./js/app.js"></script>
 </body>

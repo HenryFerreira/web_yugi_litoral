@@ -1,8 +1,14 @@
 {
+  "version": 2,
   "torneoActivo": false,
+  "id": "",
   "titulo": "",
+  "fecha": "",
+  "creadoEn": "",
+  "guardadoEn": "",
   "rondaActual": 0,
   "maxRondas": 0,
   "participantes": [],
-  "rondas": []
+  "rondas": [],
+  "excepcionesDeck": []
 }

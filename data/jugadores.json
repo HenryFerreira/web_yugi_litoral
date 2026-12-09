@@ -1,0 +1,75 @@
+{
+  "version": 2,
+  "jugadores": [
+    {
+      "id": "jug-frank",
+      "nombre": "Frank",
+      "deckActual": "Sky Striker",
+      "activo": true,
+      "creadoEn": "2026-12-09"
+    },
+    {
+      "id": "jug-maxi",
+      "nombre": "Maxi",
+      "deckActual": "DoomZ",
+      "activo": true,
+      "creadoEn": "2026-12-09"
+    },
+    {
+      "id": "jug-fernando",
+      "nombre": "Fernando",
+      "deckActual": "Branded",
+      "activo": true,
+      "creadoEn": "2026-12-09"
+    },
+    {
+      "id": "jug-eduardo",
+      "nombre": "Eduardo",
+      "deckActual": "Mitsurugi",
+      "activo": true,
+      "creadoEn": "2026-12-09"
+    },
+    {
+      "id": "jug-yesti",
+      "nombre": "Yesti",
+      "deckActual": "Mikanko",
+      "activo": true,
+      "creadoEn": "2026-12-09"
+    },
+    {
+      "id": "jug-henry",
+      "nombre": "Henry",
+      "deckActual": "Azamina White Forest",
+      "activo": true,
+      "creadoEn": "2026-12-09"
+    },
+    {
+      "id": "jug-mauro",
+      "nombre": "Mauro",
+      "deckActual": "Labrynth",
+      "activo": true,
+      "creadoEn": "2026-12-09"
+    },
+    {
+      "id": "jug-dariel",
+      "nombre": "Dáriel",
+      "deckActual": "Raidraptors",
+      "activo": true,
+      "creadoEn": "2026-12-09"
+    },
+    {
+      "id": "jug-fede",
+      "nombre": "Fede",
+      "deckActual": "Fairy Tail Charmer",
+      "activo": true,
+      "creadoEn": "2026-12-09"
+    },
+    {
+      "id": "jug-bautista",
+      "nombre": "Bautista",
+      "deckActual": "Odd-Eyes",
+      "activo": true,
+      "creadoEn": "2026-12-09"
+    }
+  ]
+}

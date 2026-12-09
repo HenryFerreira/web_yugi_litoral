@@ -1,26 +1,17 @@
 /**
  * Panel de Administración — Liga Yu-Gi-Oh! Paysandú • RescueRiboh (js/admin.js)
- * - Autenticación en cliente contra la API oficial de GitHub (Contents API) usando Fine-grained PAT
+ * - Autenticación contra la API de GitHub (Contents API + Git Data API)
  * - Cero credenciales guardadas en el repositorio
- * - Sistema de puntos por duelo ganado (Bases Liga Paysandú):
- *   * Ganar match 2-0 -> +2 pts ganador / 0 pts perdedor
- *   * Ganar match 2-1 -> +2 pts ganador / +1 pt perdedor (1 duelo ganado)
- *   * Sin ganador a los 50 min -> Doble derrota: 0 pts para ambos jugadores
- * - Gestión de torneo en curso (Rondas Suizas) persistido en data/torneo.json
+ * - Torneo activo persistente, con autosave y copia local de emergencia
+ * - Cierre transaccional: ranking + jugadores + historial + torneo en un solo commit
+ * - Registro de jugadores/decks y regla TOP 3 sin repetir deck
  */
 
-const STORAGE_KEY_SESION = 'yugi_litoral_admin_session';
-const STORAGE_KEY_LOCAL = 'yugi_litoral_admin_remember';
+const LigaCore = window.LigaCore;
 
-// Regla única de puntos por resultado (compartida por Ranking y Torneo)
-const PUNTOS_RESULTADO = {
-  '2-0': { pts1: 2, pts2: 0 },
-  '2-1': { pts1: 2, pts2: 1 },
-  empate: { pts1: 0, pts2: 0 },
-  '1-2': { pts1: 1, pts2: 2 },
-  '0-2': { pts1: 0, pts2: 2 },
-};
-const PUNTOS_BYE = 2;
+const STORAGE_KEY_SESION = 'yugi_litoral_admin_session_v2';
+const STORAGE_KEY_REMEMBER = 'yugi_litoral_admin_remember_v2';
+const STORAGE_KEY_BACKUP_TORNEO = 'yugi_litoral_torneo_backup_v2';
 
 const TEMPORADA_POR_DEFECTO =
   typeof APP_CONFIG !== 'undefined' && APP_CONFIG.temporadaActual && APP_CONFIG.ligaNombre
@@ -31,29 +22,39 @@ const estado = {
   repo: '',
   branch: 'main',
   token: '',
+  operador: '',
 
-  // Metadatos y SHA de GitHub para evitar conflictos al hacer commit
   shaRanking: null,
   shaEventos: null,
   shaTorneo: null,
+  shaJugadores: null,
+  shaHistorial: null,
 
-  // Datos editables en memoria
   temporada: TEMPORADA_POR_DEFECTO,
   ultimaActualizacion: '',
   corteTop: 3,
+
+  ranking: [],
   jugadores: [],
   eventos: [],
-  torneo: crearTorneoVacio(),
+  torneo: LigaCore.crearTorneoVacio(),
+  historialIndex: { version: 2, torneos: [] },
 
-  // Control de cambios y sesión
   rankingModificado: false,
   eventosModificados: false,
   torneoModificado: false,
-  historialMatches: [],
-  filtroBusqueda: '',
-};
+  jugadoresModificado: false,
 
-let contadorUid = 1;
+  historialMatches: [],
+  historialCache: new Map(),
+  filtroBusqueda: '',
+  filtroRegistro: '',
+  filtroHistorial: '',
+  jugadorHistorialSeleccionado: '',
+  torneoSaveTimer: null,
+  guardandoTorneo: false,
+  cerrandoTorneo: false,
+};
 
 document.addEventListener('DOMContentLoaded', () => {
   configurarEventosUI();
@@ -61,31 +62,22 @@ document.addEventListener('DOMContentLoaded', () => {
   restaurarSesionGuardada();
 });
 
-/* ================= UTILIDADES Y CODIFICACIÓN UTF-8 / BASE64 ================= */
+/* ================= UTILIDADES ================= */
 
 function escaparHTML(valor) {
-  return String(valor ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+  return LigaCore.escaparHTML(valor);
 }
 
 function normalizarTexto(texto) {
-  return String(texto ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
+  return LigaCore.normalizarTexto(texto);
+}
+
+function normalizarDeck(deck) {
+  return LigaCore.normalizarDeck(deck);
 }
 
 function obtenerFechaHoy() {
-  const hoy = new Date();
-  const dia = String(hoy.getDate()).padStart(2, '0');
-  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-  const anio = hoy.getFullYear();
-  return `${dia}/${mes}/${anio}`;
+  return LigaCore.formatearFechaHoy();
 }
 
 function limpiarRutaRepo(entrada) {
@@ -94,28 +86,6 @@ function limpiarRutaRepo(entrada) {
     .replace(/^https?:\/\/github\.com\//i, '')
     .replace(/\.git$/i, '')
     .replace(/^\/+|\/+$/g, '');
-}
-
-/**
- * Decodifica Base64 de la API de GitHub preservando tildes y eñes (UTF-8).
- */
-function decodificarBase64UTF8(base64) {
-  const limpio = base64.replace(/\s/g, '');
-  const binario = atob(limpio);
-  const bytes = Uint8Array.from(binario, (caracter) => caracter.charCodeAt(0));
-  return new TextDecoder('utf-8').decode(bytes);
-}
-
-/**
- * Codifica texto UTF-8 a Base64 válido para PUT /repos/.../contents/...
- */
-function codificarUTF8Base64(texto) {
-  const bytes = new TextEncoder().encode(texto);
-  let binario = '';
-  bytes.forEach((byte) => {
-    binario += String.fromCharCode(byte);
-  });
-  return btoa(binario);
 }
 
 function mostrarAlerta(mensaje, tipo = 'info') {
@@ -129,7 +99,7 @@ function mostrarAlerta(mensaje, tipo = 'info') {
   if (tipo === 'success' || tipo === 'info') {
     mostrarAlerta.timer = setTimeout(() => {
       alerta.classList.add('hidden');
-    }, 6500);
+    }, 7000);
   }
 }
 
@@ -138,13 +108,246 @@ function ocultarAlerta() {
   if (alerta) alerta.classList.add('hidden');
 }
 
+function textoJSON(objeto) {
+  return `${JSON.stringify(objeto, null, 2)}\n`;
+}
+
+function idUnicoJugador(nombre) {
+  const ids = [
+    ...estado.jugadores.map((j) => j.id),
+    ...estado.ranking.map((j) => j.id),
+  ];
+  return LigaCore.generarIdJugador(nombre, ids);
+}
+
+function idUnicoTorneo(fechaISO, titulo) {
+  const ids = estado.historialIndex.torneos.map((t) => t.id);
+  if (estado.torneo.id) ids.push(estado.torneo.id);
+  return LigaCore.generarIdTorneo(fechaISO, titulo, ids);
+}
+
+function buscarJugadorRanking(id) {
+  return estado.ranking.find((j) => j.id === id) || null;
+}
+
+function buscarJugadorRegistro(id) {
+  return estado.jugadores.find((j) => j.id === id) || null;
+}
+
+function buscarJugadorRegistroPorNombre(nombre) {
+  const buscado = normalizarTexto(nombre);
+  return estado.jugadores.find((j) => normalizarTexto(j.nombre) === buscado) || null;
+}
+
+function buscarParticipante(id) {
+  return estado.torneo.participantes.find((p) => p.jugadorId === id) || null;
+}
+
+/* ================= API DE GITHUB ================= */
+
+function armarHeadersGitHub(token) {
+  return {
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+}
+
+function codificarRuta(ruta) {
+  return String(ruta)
+    .split('/')
+    .filter(Boolean)
+    .map((segmento) => encodeURIComponent(segmento))
+    .join('/');
+}
+
+async function apiGitHub(ruta, opciones = {}) {
+  const respuesta = await fetch(`https://api.github.com/repos/${estado.repo}${ruta}`, {
+    ...opciones,
+    headers: {
+      ...armarHeadersGitHub(estado.token),
+      ...(opciones.headers || {}),
+    },
+    cache: 'no-store',
+  });
+
+  if (!respuesta.ok) {
+    const detalle = await respuesta.json().catch(() => ({}));
+    const error = new Error(detalle.message || `GitHub respondió HTTP ${respuesta.status}.`);
+    error.status = respuesta.status;
+    throw error;
+  }
+
+  if (respuesta.status === 204) return null;
+  return respuesta.json();
+}
+
+async function obtenerArchivoJSON(rutaRelativa) {
+  const url = `https://api.github.com/repos/${estado.repo}/contents/${codificarRuta(
+    rutaRelativa
+  )}?ref=${encodeURIComponent(estado.branch)}`;
+
+  const respuesta = await fetch(url, {
+    headers: armarHeadersGitHub(estado.token),
+    cache: 'no-store',
+  });
+
+  if (!respuesta.ok) {
+    const detalle = await respuesta.json().catch(() => ({}));
+    const error = new Error(
+      detalle.message || `No se pudo leer ${rutaRelativa} en GitHub (HTTP ${respuesta.status}).`
+    );
+    error.status = respuesta.status;
+    throw error;
+  }
+
+  const cuerpo = await respuesta.json();
+  const texto = decodificarBase64UTF8(cuerpo.content || '');
+  try {
+    return { datos: JSON.parse(texto), sha: cuerpo.sha };
+  } catch {
+    const error = new SyntaxError(`JSON inválido en ${rutaRelativa}.`);
+    error.ruta = rutaRelativa;
+    throw error;
+  }
+}
+
+async function obtenerArchivoJSONOpcional(rutaRelativa, valorPorDefecto) {
+  try {
+    return await obtenerArchivoJSON(rutaRelativa);
+  } catch (error) {
+    if (error.status === 404) return { datos: valorPorDefecto, sha: null };
+    throw error;
+  }
+}
+
+function decodificarBase64UTF8(base64) {
+  const limpio = String(base64 || '').replace(/\s/g, '');
+  const binario = atob(limpio);
+  const bytes = Uint8Array.from(binario, (caracter) => caracter.charCodeAt(0));
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+function codificarUTF8Base64(texto) {
+  const bytes = new TextEncoder().encode(texto);
+  let binario = '';
+  bytes.forEach((byte) => {
+    binario += String.fromCharCode(byte);
+  });
+  return btoa(binario);
+}
+
+async function guardarArchivoEnGitHub(rutaRelativa, objetoJSON, shaActual, mensajeCommit) {
+  return guardarTextoEnGitHub(
+    rutaRelativa,
+    textoJSON(objetoJSON),
+    shaActual,
+    mensajeCommit
+  );
+}
+
+async function guardarTextoEnGitHub(rutaRelativa, texto, shaActual, mensajeCommit) {
+  const url = `https://api.github.com/repos/${estado.repo}/contents/${codificarRuta(
+    rutaRelativa
+  )}`;
+
+  const cuerpoPeticion = {
+    message: mensajeCommit,
+    content: codificarUTF8Base64(texto),
+    branch: estado.branch,
+  };
+  if (shaActual) cuerpoPeticion.sha = shaActual;
+
+  const respuesta = await fetch(url, {
+    method: 'PUT',
+    headers: {
+      ...armarHeadersGitHub(estado.token),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(cuerpoPeticion),
+  });
+
+  if (respuesta.status === 409) {
+    throw new Error(
+      `El archivo ${rutaRelativa} fue modificado recientemente en GitHub. Recargá los datos e intentá de nuevo.`
+    );
+  }
+
+  if (!respuesta.ok) {
+    const detalle = await respuesta.json().catch(() => ({}));
+    throw new Error(detalle.message || `Error al guardar ${rutaRelativa} (HTTP ${respuesta.status}).`);
+  }
+
+  const resultado = await respuesta.json();
+  return resultado.content.sha;
+}
+
+/**
+ * Guarda varios archivos en un único commit usando la Git Data API.
+ * Si algo falla antes de actualizar la referencia, la rama no cambia.
+ */
+async function guardarArchivosAtomicos(archivos, mensajeCommit) {
+  const refRama = estado.branch
+    .split('/')
+    .filter(Boolean)
+    .map((segmento) => encodeURIComponent(segmento))
+    .join('/');
+
+  const ref = await apiGitHub(`/git/ref/heads/${refRama}`);
+  const headSha = ref.object.sha;
+  const commitBase = await apiGitHub(`/git/commits/${headSha}`);
+  const baseTree = commitBase.tree.sha;
+
+  const entradas = [];
+  for (const archivo of archivos) {
+    const blob = await apiGitHub('/git/blobs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: archivo.contenido, encoding: 'utf-8' }),
+    });
+    entradas.push({
+      path: archivo.ruta,
+      mode: '100644',
+      type: 'blob',
+      sha: blob.sha,
+    });
+  }
+
+  const arbol = await apiGitHub('/git/trees', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ base_tree: baseTree, tree: entradas }),
+  });
+
+  const nuevoCommit = await apiGitHub('/git/commits', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      message: mensajeCommit,
+      tree: arbol.sha,
+      parents: [headSha],
+    }),
+  });
+
+  await apiGitHub(`/git/refs/heads/${refRama}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sha: nuevoCommit.sha, force: false }),
+  });
+
+  const shas = {};
+  (arbol.tree || []).forEach((entrada) => {
+    shas[entrada.path] = entrada.sha;
+  });
+  return { commitSha: nuevoCommit.sha, shas };
+}
+
 /* ================= DETECCIÓN DE REPO Y SESIÓN ================= */
 
 function autocompletarRepositorioPorURL() {
   const inputRepo = document.getElementById('input-repo');
   if (!inputRepo || inputRepo.value) return;
 
-  // Si está alojado en https://usuario.github.io/nombre-repo/gestion-rescueriboh.html
   if (window.location.hostname.endsWith('.github.io')) {
     const owner = window.location.hostname.replace(/\.github\.io$/i, '');
     const segmentos = window.location.pathname.split('/').filter(Boolean);
@@ -155,40 +358,42 @@ function autocompletarRepositorioPorURL() {
 }
 
 function restaurarSesionGuardada() {
-  const guardadoLocal = localStorage.getItem(STORAGE_KEY_LOCAL);
-  const guardadoSesion = sessionStorage.getItem(STORAGE_KEY_SESION);
-  const bruto = guardadoSesion || guardadoLocal;
-  if (!bruto) return;
+  const recordado = localStorage.getItem(STORAGE_KEY_REMEMBER);
+  if (recordado) {
+    try {
+      const datos = JSON.parse(recordado);
+      if (datos.repo) document.getElementById('input-repo').value = datos.repo;
+      if (datos.branch) document.getElementById('input-branch').value = datos.branch;
+      document.getElementById('check-recordar').checked = true;
+    } catch {
+      localStorage.removeItem(STORAGE_KEY_REMEMBER);
+    }
+  }
+
+  const sesion = sessionStorage.getItem(STORAGE_KEY_SESION);
+  if (!sesion) return;
 
   try {
-    const datos = JSON.parse(bruto);
+    const datos = JSON.parse(sesion);
+    if (!datos.token) return;
     if (datos.repo) document.getElementById('input-repo').value = datos.repo;
     if (datos.branch) document.getElementById('input-branch').value = datos.branch;
-    if (datos.token) {
-      document.getElementById('input-token').value = datos.token;
-      document.getElementById('check-recordar').checked = Boolean(guardadoLocal);
-      iniciarConexionGitHub(datos.repo, datos.branch || 'main', datos.token, Boolean(guardadoLocal));
-    }
+    document.getElementById('input-token').value = datos.token;
+    iniciarConexionGitHub(
+      datos.repo,
+      datos.branch || 'main',
+      datos.token,
+      Boolean(recordado)
+    );
   } catch {
     sessionStorage.removeItem(STORAGE_KEY_SESION);
-    localStorage.removeItem(STORAGE_KEY_LOCAL);
   }
-}
-
-/* ================= CONEXIÓN CON API DE GITHUB / MODO LOCAL ================= */
-
-function armarHeadersGitHub(token) {
-  return {
-    Authorization: `Bearer ${token}`,
-    Accept: 'application/vnd.github+json',
-    'X-GitHub-Api-Version': '2022-11-28',
-  };
 }
 
 async function iniciarConexionGitHub(repoCrudo, branchCrudo, tokenCrudo, recordar) {
   const repo = limpiarRutaRepo(repoCrudo);
-  const branch = branchCrudo.trim() || 'main';
-  const token = tokenCrudo.trim();
+  const branch = String(branchCrudo || 'main').trim() || 'main';
+  const token = String(tokenCrudo || '').trim();
   const btnConectar = document.getElementById('btn-conectar');
 
   if (!repo.includes('/')) {
@@ -201,17 +406,16 @@ async function iniciarConexionGitHub(repoCrudo, branchCrudo, tokenCrudo, recorda
     btnConectar.textContent = 'Verificando acceso en GitHub...';
     ocultarAlerta();
 
-    // 1. Verificar acceso al repositorio y permisos de escritura
     const respRepo = await fetch(`https://api.github.com/repos/${repo}`, {
       headers: armarHeadersGitHub(token),
       cache: 'no-store',
     });
 
     if (respRepo.status === 401) {
-      throw new Error('Token inválido o vencido. Verificá que hayas copiado bien tu Fine-grained PAT.');
+      throw new Error('Token inválido o vencido. Verificá tu Fine-grained PAT.');
     }
     if (respRepo.status === 404) {
-      throw new Error(`No se encontró el repositorio "${repo}" o el token no tiene acceso a él.`);
+      throw new Error(`No se encontró el repositorio "${repo}" o el token no tiene acceso.`);
     }
     if (!respRepo.ok) {
       throw new Error(`GitHub respondió con código HTTP ${respRepo.status}.`);
@@ -219,24 +423,33 @@ async function iniciarConexionGitHub(repoCrudo, branchCrudo, tokenCrudo, recorda
 
     const infoRepo = await respRepo.json();
     if (infoRepo.permissions && infoRepo.permissions.push === false) {
-      throw new Error('Tu token solo tiene permiso de lectura. Activa "Contents: Read and write" en GitHub.');
+      throw new Error('Tu token solo tiene permiso de lectura. Activa "Contents: Read and write".');
     }
+
+    const respUsuario = await fetch('https://api.github.com/user', {
+      headers: armarHeadersGitHub(token),
+      cache: 'no-store',
+    });
+    const usuario = respUsuario.ok ? await respUsuario.json() : null;
 
     estado.repo = repo;
     estado.branch = branch;
     estado.token = token;
+    estado.operador = usuario ? usuario.login : '';
 
-    const payloadSesion = JSON.stringify({ repo, branch, token });
-    sessionStorage.setItem(STORAGE_KEY_SESION, payloadSesion);
+    const sesion = JSON.stringify({ repo, branch, token, operador: estado.operador });
+    sessionStorage.setItem(STORAGE_KEY_SESION, sesion);
+
     if (recordar) {
-      localStorage.setItem(STORAGE_KEY_LOCAL, payloadSesion);
+      localStorage.setItem(STORAGE_KEY_REMEMBER, JSON.stringify({ repo, branch }));
     } else {
-      localStorage.removeItem(STORAGE_KEY_LOCAL);
+      localStorage.removeItem(STORAGE_KEY_REMEMBER);
     }
 
     await cargarTodosLosDatos();
+    revisarBackupLocalTorneo();
     activarVistaPanel(`Conectado a ${repo} (${branch})`);
-    mostrarAlerta('Conexión establecida con GitHub. Ya podés editar jugadores y eventos.', 'success');
+    mostrarAlerta('Conexión establecida con GitHub. Panel listo.', 'success');
   } catch (error) {
     mostrarAlerta(error.message || 'Error al conectar con GitHub.', 'error');
   } finally {
@@ -264,12 +477,15 @@ function cerrarSesion() {
   }
 
   sessionStorage.removeItem(STORAGE_KEY_SESION);
-  localStorage.removeItem(STORAGE_KEY_LOCAL);
   estado.token = '';
+  estado.operador = '';
   estado.rankingModificado = false;
   estado.eventosModificados = false;
   estado.torneoModificado = false;
+  estado.jugadoresModificado = false;
   estado.historialMatches = [];
+  estado.historialCache.clear();
+  clearTimeout(estado.torneoSaveTimer);
 
   document.getElementById('input-token').value = '';
   document.getElementById('vista-panel').classList.add('hidden');
@@ -279,182 +495,272 @@ function cerrarSesion() {
   ocultarAlerta();
 }
 
-/* ================= LECTURA Y ESCRITURA DE ARCHIVOS JSON ================= */
-
-async function obtenerArchivoJSON(rutaRelativa) {
-  const url = `https://api.github.com/repos/${estado.repo}/contents/${rutaRelativa}?ref=${encodeURIComponent(estado.branch)}`;
-  const resp = await fetch(url, {
-    headers: armarHeadersGitHub(estado.token),
-    cache: 'no-store',
-  });
-
-  if (!resp.ok) {
-    const error = new Error(`No se pudo leer ${rutaRelativa} en GitHub (HTTP ${resp.status}).`);
-    error.status = resp.status;
-    throw error;
-  }
-
-  const cuerpo = await resp.json();
-  const textoJSON = decodificarBase64UTF8(cuerpo.content);
-  return { datos: JSON.parse(textoJSON), sha: cuerpo.sha };
-}
-
-/**
- * Igual que obtenerArchivoJSON, pero si el archivo todavía no existe en el repo (404)
- * devuelve un valor por defecto. Al guardar sin SHA, GitHub crea el archivo.
- */
-async function obtenerArchivoJSONOpcional(rutaRelativa, valorPorDefecto) {
-  try {
-    return await obtenerArchivoJSON(rutaRelativa);
-  } catch (error) {
-    if (error.status === 404) {
-      return { datos: valorPorDefecto, sha: null };
-    }
-    throw error;
-  }
-}
-
-async function guardarArchivoEnGitHub(rutaRelativa, objetoJSON, shaActual, mensajeCommit) {
-  const textoFormateado = `${JSON.stringify(objetoJSON, null, 2)}\n`;
-  const url = `https://api.github.com/repos/${estado.repo}/contents/${rutaRelativa}`;
-
-  const cuerpoPeticion = {
-    message: mensajeCommit,
-    content: codificarUTF8Base64(textoFormateado),
-    branch: estado.branch,
-  };
-  // Sin SHA => creación de archivo nuevo
-  if (shaActual) {
-    cuerpoPeticion.sha = shaActual;
-  }
-
-  const resp = await fetch(url, {
-    method: 'PUT',
-    headers: {
-      ...armarHeadersGitHub(estado.token),
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(cuerpoPeticion),
-  });
-
-  if (resp.status === 409) {
-    throw new Error(
-      `El archivo ${rutaRelativa} fue modificado recientemente en GitHub. Tocá "Recargar datos actuales" e intentá de nuevo.`
-    );
-  }
-
-  if (!resp.ok) {
-    const detalle = await resp.json().catch(() => ({}));
-    throw new Error(detalle.message || `Error al guardar en GitHub (HTTP ${resp.status}).`);
-  }
-
-  const resultado = await resp.json();
-  return resultado.content.sha;
-}
+/* ================= CARGA Y NORMALIZACIÓN DE DATOS ================= */
 
 async function cargarTodosLosDatos() {
-  const [resRanking, resEventos, resTorneo] = await Promise.all([
+  const [resRanking, resEventos, resTorneo, resJugadores, resHistorial] = await Promise.all([
     obtenerArchivoJSON('data/ranking.json'),
     obtenerArchivoJSON('data/eventos.json'),
-    obtenerArchivoJSONOpcional('data/torneo.json', crearTorneoVacio()),
+    obtenerArchivoJSONOpcional('data/torneo.json', LigaCore.crearTorneoVacio()),
+    obtenerArchivoJSONOpcional('data/jugadores.json', { version: 2, jugadores: [] }),
+    obtenerArchivoJSONOpcional('data/torneos/index.json', { version: 2, torneos: [] }),
   ]);
 
-  // Hidratar estado de Ranking
   estado.shaRanking = resRanking.sha;
-  const rData = resRanking.datos;
-  const listaJugadores = Array.isArray(rData) ? rData : (rData.jugadores || []);
+  estado.shaEventos = resEventos.sha;
+  estado.shaTorneo = resTorneo.sha;
+  estado.shaJugadores = resJugadores.sha;
+  estado.shaHistorial = resHistorial.sha;
 
-  estado.temporada = rData.temporada || TEMPORADA_POR_DEFECTO;
-  estado.ultimaActualizacion = rData.ultimaActualizacion || obtenerFechaHoy();
-  estado.corteTop = Number(rData.corteTop) || 3;
-  estado.jugadores = listaJugadores.map((j) => ({
-    uid: `jug-${contadorUid++}`,
-    nombre: j.nombre || '',
-    deck: j.deck || '',
-    puntos: Number(j.puntos) || 0,
-    puntosBase: Number(j.puntos) || 0,
-    posicionOriginal: Number(j.posicion) || 999,
-  }));
-  ordenarJugadoresEnMemoria();
+  cargarRankingEnMemoria(resRanking.datos);
+  cargarJugadoresEnMemoria(resJugadores.datos);
+  sincronizarRegistroConRanking();
+  sincronizarDecksRanking();
+
+  estado.eventos = normalizarEventos(resEventos.datos);
+  estado.torneo = normalizarTorneo(resTorneo.datos);
+  estado.historialIndex = normalizarHistorialIndex(resHistorial.datos);
+  estado.historialMatches = [];
+  estado.historialCache.clear();
+
+  estado.rankingModificado = false;
+  estado.eventosModificados = false;
+  estado.torneoModificado = false;
+  estado.jugadoresModificado = false;
 
   document.getElementById('rank-temporada').value = estado.temporada;
   document.getElementById('rank-fecha').value = estado.ultimaActualizacion;
   document.getElementById('rank-corte').value = estado.corteTop;
+  document.getElementById('torneo-fecha').value =
+    estado.torneo.torneoActivo && estado.torneo.fecha
+      ? estado.torneo.fecha
+      : LigaCore.obtenerFechaHoyISO();
 
-  // Hidratar estado de Eventos
-  estado.shaEventos = resEventos.sha;
-  const eData = resEventos.datos;
-  estado.eventos = (Array.isArray(eData) ? eData : (eData.eventos || [])).map((ev) => ({
-    id: ev.id || generarIdEvento(ev.titulo),
-    titulo: ev.titulo || '',
-    fecha: ev.fecha || '',
-    horario: ev.horario || '',
-    lugar: ev.lugar || '',
-    formato: ev.formato || 'Fecha de Liga',
-    estado: ev.estado || 'Coordinando día y hora',
-    detalle: ev.detalle || '',
-  }));
-
-  // Hidratar estado del Torneo en curso
-  estado.shaTorneo = resTorneo.sha;
-  estado.torneo = normalizarTorneo(resTorneo.datos);
-
-  estado.historialMatches = [];
-  actualizarEstadoCambios('ranking', false);
-  actualizarEstadoCambios('eventos', false);
-  actualizarEstadoCambios('torneo', false);
-
-  renderizarSelectoresMatch();
-  renderizarHistorialMatches();
-  renderizarTablaAdminRanking();
-  renderizarListaAdminEventos();
-  renderizarTorneo();
+  renderizarTodo();
 }
 
-/* ================= LÓGICA DE RANKING Y PUNTOS POR SINGLE/MATCH ================= */
+function cargarRankingEnMemoria(datos) {
+  const lista = Array.isArray(datos) ? datos : datos.jugadores || [];
+  estado.temporada =
+    (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.temporadaActual
+      ? `Temporada ${APP_CONFIG.temporadaActual}`
+      : datos.temporada) || TEMPORADA_POR_DEFECTO;
+  estado.ultimaActualizacion = datos.ultimaActualizacion || obtenerFechaHoy();
+  estado.corteTop = Number(datos.corteTop) || 3;
 
-function ordenarJugadoresEnMemoria() {
-  estado.jugadores.sort((a, b) => {
-    const dif = (Number(b.puntos) || 0) - (Number(a.puntos) || 0);
-    if (dif !== 0) return dif;
-    return (a.posicionOriginal || 999) - (b.posicionOriginal || 999);
+  estado.ranking = lista.map((j) => ({
+    id: j.id || '',
+    nombre: String(j.nombre || '').trim(),
+    deck: String(j.deck || '').trim() || 'Sin especificar',
+    puntos: Math.max(0, Number(j.puntos) || 0),
+    puntosBase: Math.max(0, Number(j.puntos) || 0),
+    posicion: Number(j.posicion) || 999,
+  }));
+  ordenarRankingEnMemoria();
+}
+
+function cargarJugadoresEnMemoria(datos) {
+  const lista = Array.isArray(datos) ? datos : datos.jugadores || [];
+  estado.jugadores = lista.map((j) => ({
+    id: j.id || '',
+    nombre: String(j.nombre || '').trim(),
+    deckActual: String(j.deckActual || j.deck || '').trim() || 'Sin especificar',
+    activo: j.activo !== false,
+    creadoEn: j.creadoEn || LigaCore.obtenerFechaHoyISO(),
+  }));
+}
+
+function normalizarEventos(datos) {
+  const lista = Array.isArray(datos) ? datos : datos.eventos || [];
+  return lista.map((evento, indice) => ({
+    id: evento.id || `evento-${indice + 1}`,
+    titulo: String(evento.titulo || '').trim(),
+    fechaISO: evento.fechaISO || '',
+    horario: String(evento.horario || '').trim(),
+    lugar: String(evento.lugar || '').trim(),
+    formato: String(evento.formato || 'Fecha de Liga').trim(),
+    estado: String(evento.estado || 'Coordinando día y hora').trim(),
+    detalle: String(evento.detalle || '').trim(),
+  }));
+}
+
+function normalizarTorneo(datos) {
+  const base = LigaCore.crearTorneoVacio();
+  if (!datos || typeof datos !== 'object') return base;
+
+  const participantes = (datos.participantes || []).map((p) => {
+    const registro =
+      (p.jugadorId && buscarJugadorRegistro(p.jugadorId)) ||
+      buscarJugadorRegistroPorNombre(p.nombre) ||
+      null;
+    return {
+      jugadorId:
+        p.jugadorId ||
+        (registro && registro.id) ||
+        idUnicoJugador(p.nombre || 'Jugador'),
+      nombre: String(p.nombre || (registro && registro.nombre) || '').trim(),
+      deck: String(p.deck || (registro && registro.deckActual) || '').trim(),
+      puntos: Number(p.puntos) || 0,
+      victorias: Number(p.victorias) || 0,
+      derrotas: Number(p.derrotas) || 0,
+    };
+  });
+
+  const rondas = (datos.rondas || []).map((ronda, indice) => ({
+    numero: Number(ronda.numero) || indice + 1,
+    mesas: (ronda.mesas || []).map((mesa, mesaIndice) => {
+      const porNombre = (nombre) => {
+        const encontrado = participantes.find(
+          (p) => normalizarTexto(p.nombre) === normalizarTexto(nombre)
+        );
+        return encontrado ? encontrado.jugadorId : '';
+      };
+      return {
+        mesa: Number(mesa.mesa) || mesaIndice + 1,
+        j1Id: mesa.j1Id || porNombre(mesa.j1 || '') || '',
+        j2Id: mesa.j2Id || porNombre(mesa.j2 || '') || null,
+        resultado: mesa.resultado || null,
+      };
+    }),
+  }));
+
+  return {
+    version: 2,
+    torneoActivo: Boolean(datos.torneoActivo),
+    id: String(datos.id || ''),
+    titulo: String(datos.titulo || ''),
+    fecha: String(datos.fecha || ''),
+    creadoEn: String(datos.creadoEn || ''),
+    guardadoEn: String(datos.guardadoEn || ''),
+    rondaActual: rondas.length,
+    maxRondas: Boolean(datos.torneoActivo)
+      ? Number(datos.maxRondas) || LigaCore.calcularMaxRondasSuizas(participantes.length)
+      : 0,
+    participantes,
+    rondas,
+    excepcionesDeck: Array.isArray(datos.excepcionesDeck) ? datos.excepcionesDeck : [],
+  };
+}
+
+function normalizarHistorialIndex(datos) {
+  const lista = Array.isArray(datos) ? datos : datos.torneos || [];
+  return {
+    version: 2,
+    torneos: lista.map((t) => ({
+      id: t.id,
+      titulo: t.titulo || '',
+      fecha: t.fecha || '',
+      cerradoEn: t.cerradoEn || '',
+      rondas: Number(t.rondas) || 0,
+      participantesCount: Number(t.participantesCount) || (t.participantes || []).length,
+      top3: Array.isArray(t.top3) ? t.top3 : [],
+      participantes: Array.isArray(t.participantes) ? t.participantes : [],
+      archivo: t.archivo || `data/torneos/${t.id}.json`,
+    })),
+  };
+}
+
+function sincronizarRegistroConRanking() {
+  const idsRegistro = new Set(estado.jugadores.map((j) => j.id));
+
+  estado.ranking.forEach((j) => {
+    if (!j.id) j.id = idUnicoJugador(j.nombre);
+    if (!idsRegistro.has(j.id)) {
+      estado.jugadores.push({
+        id: j.id,
+        nombre: j.nombre,
+        deckActual: j.deck || 'Sin especificar',
+        activo: true,
+        creadoEn: LigaCore.obtenerFechaHoyISO(),
+      });
+      idsRegistro.add(j.id);
+    }
+  });
+
+  // Corregir IDs duplicados o vacíos del registro.
+  const vistos = new Set();
+  estado.jugadores = estado.jugadores.map((j) => {
+    let id = j.id || idUnicoJugador(j.nombre);
+    while (vistos.has(id)) id = `${id}-2`;
+    vistos.add(id);
+    return { ...j, id };
   });
 }
 
-function marcarRankingModificado(actualizarFecha = true) {
-  if (actualizarFecha) {
-    estado.ultimaActualizacion = obtenerFechaHoy();
-    document.getElementById('rank-fecha').value = estado.ultimaActualizacion;
-  }
-  actualizarEstadoCambios('ranking', true);
+function sincronizarDecksRanking() {
+  estado.ranking.forEach((j) => {
+    const registro = buscarJugadorRegistro(j.id);
+    if (registro) {
+      j.deck = registro.deckActual || j.deck;
+      if (registro.nombre) j.nombre = registro.nombre;
+    }
+  });
 }
+
+function ordenarRankingEnMemoria() {
+  estado.ranking.sort((a, b) => {
+    const dif = (Number(b.puntos) || 0) - (Number(a.puntos) || 0);
+    if (dif !== 0) return dif;
+    return String(a.nombre).localeCompare(String(b.nombre), 'es');
+  });
+}
+
+/* ================= ESTADO DE CAMBIOS ================= */
 
 function actualizarEstadoCambios(seccion, modificado) {
   const config = {
     ranking: { flag: 'rankingModificado', badgeId: 'estado-cambios-ranking' },
     eventos: { flag: 'eventosModificados', badgeId: 'estado-cambios-eventos' },
     torneo: { flag: 'torneoModificado', badgeId: 'estado-cambios-torneo' },
+    jugadores: { flag: 'jugadoresModificado', badgeId: 'estado-cambios-jugadores' },
   }[seccion];
   if (!config) return;
 
   estado[config.flag] = modificado;
   const badge = document.getElementById(config.badgeId);
-  badge.textContent = modificado ? '● Cambios sin guardar' : 'Sin cambios pendientes';
-  badge.classList.toggle('unsaved', modificado);
+  if (badge) {
+    badge.textContent = modificado ? '● Cambios sin guardar' : 'Sin cambios pendientes';
+    badge.classList.toggle('unsaved', modificado);
+  }
 }
 
 function hayCambiosSinGuardar() {
-  return estado.rankingModificado || estado.eventosModificados || estado.torneoModificado;
+  return (
+    estado.rankingModificado ||
+    estado.eventosModificados ||
+    estado.torneoModificado ||
+    estado.jugadoresModificado
+  );
 }
 
+function marcarRankingModificado(actualizarFecha = true) {
+  if (actualizarFecha) {
+    estado.ultimaActualizacion = obtenerFechaHoy();
+    const input = document.getElementById('rank-fecha');
+    if (input) input.value = estado.ultimaActualizacion;
+  }
+  actualizarEstadoCambios('ranking', true);
+}
+
+function marcarJugadoresModificado() {
+  actualizarEstadoCambios('jugadores', true);
+}
+
+/* ================= CONSTRUCCIÓN DE JSON ================= */
+
 function construirJSONRanking() {
-  ordenarJugadoresEnMemoria();
+  ordenarRankingEnMemoria();
+  sincronizarDecksRanking();
   return {
-    temporada: document.getElementById('rank-temporada').value.trim() || TEMPORADA_POR_DEFECTO,
-    ultimaActualizacion: document.getElementById('rank-fecha').value.trim() || obtenerFechaHoy(),
+    version: 2,
+    temporada:
+      (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.temporadaActual) || '2026-2027',
+    ultimaActualizacion:
+      document.getElementById('rank-fecha').value.trim() || obtenerFechaHoy(),
     corteTop: Math.max(1, Number(document.getElementById('rank-corte').value) || 3),
-    jugadores: estado.jugadores.map((j, idx) => ({
-      posicion: idx + 1,
+    jugadores: estado.ranking.map((j, indice) => ({
+      id: j.id,
+      posicion: indice + 1,
       nombre: j.nombre.trim(),
       puntos: Math.max(0, Number(j.puntos) || 0),
       deck: j.deck.trim() || 'Sin especificar',
@@ -462,14 +768,92 @@ function construirJSONRanking() {
   };
 }
 
+function construirJSONJugadores() {
+  return {
+    version: 2,
+    jugadores: estado.jugadores.map((j) => ({
+      id: j.id,
+      nombre: j.nombre.trim(),
+      deckActual: j.deckActual.trim() || 'Sin especificar',
+      activo: j.activo !== false,
+      creadoEn: j.creadoEn || LigaCore.obtenerFechaHoyISO(),
+    })),
+  };
+}
+
+function construirJSONEventos() {
+  return {
+    version: 2,
+    eventos: estado.eventos.map((evento) => ({
+      id: evento.id,
+      titulo: evento.titulo.trim(),
+      fechaISO: evento.fechaISO,
+      horario: evento.horario.trim(),
+      lugar: evento.lugar.trim(),
+      formato: evento.formato.trim(),
+      estado: evento.estado.trim(),
+      detalle: evento.detalle.trim(),
+    })),
+  };
+}
+
+function construirJSONTorneo() {
+  const t = estado.torneo;
+  return {
+    version: 2,
+    torneoActivo: t.torneoActivo,
+    id: t.id,
+    titulo: t.titulo,
+    fecha: t.fecha,
+    creadoEn: t.creadoEn,
+    guardadoEn: t.guardadoEn,
+    rondaActual: t.rondas.length,
+    maxRondas: t.torneoActivo
+      ? t.maxRondas || LigaCore.calcularMaxRondasSuizas(t.participantes.length)
+      : 0,
+    participantes: t.participantes,
+    rondas: t.rondas,
+    excepcionesDeck: t.excepcionesDeck || [],
+  };
+}
+
+/* ================= RENDER GENERAL ================= */
+
+function renderizarTodo() {
+  renderizarSelectoresMatch();
+  renderizarHistorialMatches();
+  renderizarTablaAdminRanking();
+  renderizarListaAdminEventos();
+  renderizarJugadores();
+  renderizarTorneo();
+  renderizarHistorial();
+  poblarDatalistDecks();
+}
+
+function poblarDatalistDecks() {
+  const datalist = document.getElementById('decks-disponibles');
+  if (!datalist) return;
+  const decks = new Set();
+  estado.jugadores.forEach((j) => j.deckActual && decks.add(j.deckActual));
+  estado.ranking.forEach((j) => j.deck && decks.add(j.deck));
+  estado.historialIndex.torneos.forEach((t) =>
+    (t.participantes || []).forEach((p) => p.deck && decks.add(p.deck))
+  );
+  datalist.innerHTML = [...decks]
+    .sort((a, b) => a.localeCompare(b, 'es'))
+    .map((deck) => `<option value="${escaparHTML(deck)}"></option>`)
+    .join('');
+}
+
+/* ================= RANKING / CARGADOR DE MATCHES ================= */
+
 function renderizarSelectoresMatch() {
   const selectJ1 = document.getElementById('match-j1');
   const selectJ2 = document.getElementById('match-j2');
-  // Solo los botones del cargador del Ranking (los de las mesas del torneo son independientes)
   const botonesScore = document.querySelectorAll('#tab-ranking .score-btn');
   if (!selectJ1 || !selectJ2) return;
 
-  const suficientes = estado.jugadores.length >= 2;
+  const suficientes = estado.ranking.length >= 2;
   botonesScore.forEach((btn) => {
     btn.disabled = !suficientes;
   });
@@ -485,53 +869,47 @@ function renderizarSelectoresMatch() {
 
   selectJ1.disabled = false;
   selectJ2.disabled = false;
-
   const valorPrevio1 = selectJ1.value;
   const valorPrevio2 = selectJ2.value;
 
-  const opciones = estado.jugadores
+  const opciones = estado.ranking
     .slice()
     .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
-    .map((j) => `<option value="${j.uid}">${escaparHTML(j.nombre)} (${j.puntos} pts)</option>`)
+    .map((j) => `<option value="${j.id}">${escaparHTML(j.nombre)} (${j.puntos} pts)</option>`)
     .join('');
 
   selectJ1.innerHTML = opciones;
   selectJ2.innerHTML = opciones;
 
-  if (valorPrevio1 && estado.jugadores.some((j) => j.uid === valorPrevio1)) {
+  if (valorPrevio1 && estado.ranking.some((j) => j.id === valorPrevio1)) {
     selectJ1.value = valorPrevio1;
   }
-  if (valorPrevio2 && estado.jugadores.some((j) => j.uid === valorPrevio2)) {
+  if (valorPrevio2 && estado.ranking.some((j) => j.id === valorPrevio2)) {
     selectJ2.value = valorPrevio2;
   } else if (selectJ2.options.length > 1 && selectJ1.value === selectJ2.value) {
     selectJ2.selectedIndex = 1;
   }
 }
 
-/**
- * Aplica la regla exacta de puntos de la Liga Litoral:
- * - "2-0": +2 pts J1, 0 pts J2
- * - "2-1": +2 pts J1, +1 pt J2
- * - "empate": 0 pts J1, 0 pts J2 (doble derrota)
- * - "1-2": +1 pt J1, +2 pts J2
- * - "0-2": 0 pts J1, +2 pts J2
- */
 function registrarResultadoMatch(codigoResultado) {
-  const uid1 = document.getElementById('match-j1').value;
-  const uid2 = document.getElementById('match-j2').value;
+  const id1 = document.getElementById('match-j1').value;
+  const id2 = document.getElementById('match-j2').value;
 
-  if (!uid1 || !uid2) {
-    mostrarAlerta('Necesitás al menos dos jugadores en el ranking para registrar un match.', 'error');
+  if (!id1 || !id2) {
+    mostrarAlerta('Necesitás al menos dos jugadores para registrar un match.', 'error');
     return;
   }
-  if (uid1 === uid2) {
-    mostrarAlerta('Seleccioná dos duelistas distintos para registrar el resultado del match.', 'error');
+  if (id1 === id2) {
+    mostrarAlerta('Seleccioná dos duelistas distintos.', 'error');
     return;
   }
 
-  const jugador1 = estado.jugadores.find((j) => j.uid === uid1);
-  const jugador2 = estado.jugadores.find((j) => j.uid === uid2);
+  const jugador1 = buscarJugadorRanking(id1);
+  const jugador2 = buscarJugadorRanking(id2);
   if (!jugador1 || !jugador2) return;
+
+  const puntos = LigaCore.PUNTOS_RESULTADO[codigoResultado];
+  if (!puntos) return;
 
   const textos = {
     '2-0': `${jugador1.nombre} 2-0 ${jugador2.nombre} (+2 / 0)`,
@@ -541,22 +919,17 @@ function registrarResultadoMatch(codigoResultado) {
     '0-2': `${jugador1.nombre} 0-2 ${jugador2.nombre} (0 / +2)`,
   };
 
-  const puntos = PUNTOS_RESULTADO[codigoResultado];
-  if (!puntos) return;
-  const regla = { ...puntos, texto: textos[codigoResultado] };
-
-  jugador1.puntos += regla.pts1;
-  jugador2.puntos += regla.pts2;
-
+  jugador1.puntos += puntos.pts1;
+  jugador2.puntos += puntos.pts2;
   estado.historialMatches.push({
-    uid1,
-    uid2,
-    pts1: regla.pts1,
-    pts2: regla.pts2,
-    texto: regla.texto,
+    id1,
+    id2,
+    pts1: puntos.pts1,
+    pts2: puntos.pts2,
+    texto: textos[codigoResultado],
   });
 
-  ordenarJugadoresEnMemoria();
+  ordenarRankingEnMemoria();
   marcarRankingModificado(true);
   renderizarSelectoresMatch();
   renderizarHistorialMatches();
@@ -566,14 +939,12 @@ function registrarResultadoMatch(codigoResultado) {
 function deshacerUltimoMatch() {
   const ultimo = estado.historialMatches.pop();
   if (!ultimo) return;
-
-  const jugador1 = estado.jugadores.find((j) => j.uid === ultimo.uid1);
-  const jugador2 = estado.jugadores.find((j) => j.uid === ultimo.uid2);
-
+  const jugador1 = buscarJugadorRanking(ultimo.id1);
+  const jugador2 = buscarJugadorRanking(ultimo.id2);
   if (jugador1) jugador1.puntos = Math.max(0, jugador1.puntos - ultimo.pts1);
   if (jugador2) jugador2.puntos = Math.max(0, jugador2.puntos - ultimo.pts2);
 
-  ordenarJugadoresEnMemoria();
+  ordenarRankingEnMemoria();
   marcarRankingModificado(true);
   renderizarSelectoresMatch();
   renderizarHistorialMatches();
@@ -583,6 +954,7 @@ function deshacerUltimoMatch() {
 function renderizarHistorialMatches() {
   const contenedor = document.getElementById('historial-matches');
   const btnDeshacer = document.getElementById('btn-deshacer-match');
+  if (!contenedor || !btnDeshacer) return;
   btnDeshacer.disabled = estado.historialMatches.length === 0;
 
   if (!estado.historialMatches.length) {
@@ -600,10 +972,11 @@ function renderizarHistorialMatches() {
 function renderizarTablaAdminRanking() {
   const tbody = document.getElementById('admin-ranking-tbody');
   const contador = document.getElementById('total-jugadores');
-  contador.textContent = String(estado.jugadores.length);
+  if (!tbody || !contador) return;
+  contador.textContent = String(estado.ranking.length);
 
   const termino = normalizarTexto(estado.filtroBusqueda);
-  const filasVisibles = estado.jugadores
+  const filas = estado.ranking
     .map((j, idx) => ({ ...j, posicionActual: idx + 1 }))
     .filter(
       (j) =>
@@ -612,70 +985,61 @@ function renderizarTablaAdminRanking() {
         normalizarTexto(j.deck).includes(termino)
     );
 
-  if (!filasVisibles.length) {
-    const textoVacio = estado.jugadores.length
-      ? 'No hay duelistas que coincidan con el filtro actual.'
-      : 'Todavía no hay duelistas registrados. Usá el formulario «Añadir Nuevo Jugador» para cargar a los participantes.';
+  if (!filas.length) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="6" class="empty-state">${textoVacio}</td>
+        <td colspan="6" class="empty-state">${
+          estado.ranking.length
+            ? 'No hay duelistas que coincidan con el filtro.'
+            : 'Todavía no hay duelistas registrados.'
+        }</td>
       </tr>
     `;
     return;
   }
 
-  tbody.innerHTML = filasVisibles
+  tbody.innerHTML = filas
     .map((j) => {
       const pos = j.posicionActual;
       const clasePodio = pos <= 3 ? `pos-${pos}` : '';
       const delta = j.puntos - j.puntosBase;
       const badgeDelta =
         delta !== 0
-          ? `<span class="delta-badge ${delta < 0 ? 'negative' : ''}">${delta > 0 ? `+${delta}` : delta} hoy</span>`
+          ? `<span class="delta-badge ${delta < 0 ? 'negative' : ''}">${
+              delta > 0 ? `+${delta}` : delta
+            } hoy</span>`
           : '';
 
       return `
-        <tr data-uid="${j.uid}">
+        <tr data-jugador-id="${escaparHTML(j.id)}">
           <td><span class="pos-badge ${clasePodio}">${pos}</span></td>
           <td>
-            <input
-              type="text"
-              class="table-input input-editar-nombre"
-              value="${escaparHTML(j.nombre)}"
-              aria-label="Nombre de ${escaparHTML(j.nombre)}"
-            />
+            <input type="text" class="table-input input-editar-nombre" value="${escaparHTML(
+              j.nombre
+            )}" aria-label="Nombre de ${escaparHTML(j.nombre)}" />
           </td>
           <td>
-            <input
-              type="text"
-              class="table-input input-editar-deck"
-              value="${escaparHTML(j.deck)}"
-              aria-label="Deck de ${escaparHTML(j.nombre)}"
-            />
+            <input type="text" class="table-input input-editar-deck" value="${escaparHTML(
+              j.deck
+            )}" aria-label="Deck de ${escaparHTML(j.nombre)}" />
           </td>
           <td>
             <div class="quick-pts-group">
               <button type="button" class="pts-step-btn minus-one" data-delta="-1" title="Restar 1 punto">-1</button>
-              <button type="button" class="pts-step-btn plus-one" data-delta="1" title="Sumar +1 pt (1 single ganado)">+1</button>
-              <button type="button" class="pts-step-btn plus-two" data-delta="2" title="Sumar +2 pts (Match ganado)">+2</button>
+              <button type="button" class="pts-step-btn plus-one" data-delta="1" title="Sumar +1 pt">+1</button>
+              <button type="button" class="pts-step-btn plus-two" data-delta="2" title="Sumar +2 pts">+2</button>
             </div>
           </td>
           <td>
             <div class="pts-total-cell">
-              <input
-                type="number"
-                min="0"
-                class="table-input pts-input input-editar-puntos"
-                value="${j.puntos}"
-                aria-label="Puntos totales de ${escaparHTML(j.nombre)}"
-              />
+              <input type="number" min="0" class="table-input pts-input input-editar-puntos" value="${
+                j.puntos
+              }" aria-label="Puntos totales de ${escaparHTML(j.nombre)}" />
               ${badgeDelta}
             </div>
           </td>
           <td>
-            <button type="button" class="btn-outline-danger btn-eliminar-jugador" title="Eliminar jugador">
-              Quitar
-            </button>
+            <button type="button" class="btn-outline-danger btn-eliminar-jugador" title="Eliminar jugador">Quitar</button>
           </td>
         </tr>
       `;
@@ -683,32 +1047,159 @@ function renderizarTablaAdminRanking() {
     .join('');
 }
 
-/* ================= LÓGICA DE PRÓXIMOS EVENTOS ================= */
+/* ================= JUGADORES Y DECKS ================= */
 
-function generarIdEvento(titulo) {
-  const base = normalizarTexto(titulo)
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return base || `evento-${Date.now()}`;
+function participacionesDeJugador(id) {
+  return estado.historialIndex.torneos
+    .slice()
+    .sort((a, b) => {
+      const f = String(b.fecha || '').localeCompare(String(a.fecha || ''));
+      if (f !== 0) return f;
+      return String(b.cerradoEn || '').localeCompare(String(a.cerradoEn || ''));
+    })
+    .map((torneo) => {
+      const participante = (torneo.participantes || []).find(
+        (p) => p.jugadorId === id || p.id === id
+      );
+      return participante ? { torneo, participante } : null;
+    })
+    .filter(Boolean);
 }
 
-function construirJSONEventos() {
-  return {
-    eventos: estado.eventos.map((ev) => ({
-      id: ev.id || generarIdEvento(ev.titulo),
-      titulo: ev.titulo.trim(),
-      fecha: ev.fecha.trim(),
-      horario: ev.horario.trim(),
-      lugar: ev.lugar.trim(),
-      formato: ev.formato.trim(),
-      estado: ev.estado.trim(),
-      detalle: ev.detalle.trim(),
-    })),
-  };
+function renderizarJugadores() {
+  const tbody = document.getElementById('jugadores-tbody');
+  if (!tbody) return;
+
+  const termino = normalizarTexto(estado.filtroRegistro);
+  const filas = estado.jugadores
+    .slice()
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+    .filter(
+      (j) =>
+        !termino ||
+        normalizarTexto(j.nombre).includes(termino) ||
+        normalizarTexto(j.deckActual).includes(termino)
+    );
+
+  document.getElementById('total-jugadores-registro').textContent = String(estado.jugadores.length);
+
+  const restricciones = estado.jugadores.filter((j) =>
+    LigaCore.evaluarRestriccionDeck(j.id, j.deckActual, estado.historialIndex.torneos).requiere
+  ).length;
+  const resumen = document.getElementById('registro-resumen');
+  if (resumen) {
+    resumen.textContent = `${estado.jugadores.filter((j) => j.activo !== false).length} activos • ${
+      estado.historialIndex.torneos.length
+    } torneos en historial • ${restricciones} jugador(es) con cambio de deck pendiente.`;
+  }
+
+  if (!filas.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="5" class="empty-state">No hay jugadores que coincidan con el filtro.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filas
+    .map((j) => {
+      const participaciones = participacionesDeJugador(j.id);
+      const ultima = participaciones[0] || null;
+      const restriccion = LigaCore.evaluarRestriccionDeck(
+        j.id,
+        j.deckActual,
+        estado.historialIndex.torneos
+      );
+
+      const ultimaTexto = ultima
+        ? `${escaparHTML(LigaCore.formatearFechaISO(ultima.torneo.fecha))} • ${escaparHTML(
+            ultima.participante.deck || 'Sin deck'
+          )}`
+        : '<span class="muted">Sin participaciones</span>';
+
+      const restriccionTexto = restriccion.requiere
+        ? `<span class="deck-warning">Debe cambiar deck (usó ${escaparHTML(
+            restriccion.deckUsado
+          )} el ${escaparHTML(LigaCore.formatearFechaISO(restriccion.fecha))})</span>`
+        : '<span class="deck-ok">Sin restricción</span>';
+
+      return `
+        <tr data-jugador-id="${escaparHTML(j.id)}">
+          <td>
+            <input type="text" class="table-input input-registro-nombre" value="${escaparHTML(
+              j.nombre
+            )}" aria-label="Nombre de ${escaparHTML(j.nombre)}" />
+          </td>
+          <td>
+            <input type="text" class="table-input input-registro-deck" list="decks-disponibles" value="${escaparHTML(
+              j.deckActual
+            )}" aria-label="Deck actual de ${escaparHTML(j.nombre)}" />
+          </td>
+          <td>${ultimaTexto}</td>
+          <td>${restriccionTexto}</td>
+          <td>
+            <button type="button" class="btn-ghost-sm btn-ver-historial">Ver historial</button>
+          </td>
+        </tr>
+      `;
+    })
+    .join('');
+}
+
+function renderizarHistorialJugador(id) {
+  const contenedor = document.getElementById('jugador-historial');
+  if (!contenedor) return;
+  const jugador = buscarJugadorRegistro(id);
+  if (!jugador) return;
+
+  estado.jugadorHistorialSeleccionado = id;
+  const participaciones = participacionesDeJugador(id);
+
+  contenedor.classList.remove('hidden');
+  contenedor.innerHTML = `
+    <div class="deck-history-header">
+      <div>
+        <span class="section-eyebrow">Historial de decks</span>
+        <h3>${escaparHTML(jugador.nombre)}</h3>
+      </div>
+      <button type="button" class="btn-ghost-sm" id="btn-cerrar-historial-jugador">Cerrar</button>
+    </div>
+    ${
+      participaciones.length
+        ? `<ul class="deck-history-list">
+            ${participaciones
+              .map(
+                ({ torneo, participante }) => `
+                <li>
+                  <span class="deck-history-date">${escaparHTML(
+                    LigaCore.formatearFechaISO(torneo.fecha)
+                  )}</span>
+                  <span class="deck-history-torneo">${escaparHTML(torneo.titulo)}</span>
+                  <span class="deck-pill">${escaparHTML(participante.deck || 'Sin deck')}</span>
+                  <span class="deck-history-pos">${
+                    participante.posicion ? `Pos. ${participante.posicion}` : ''
+                  }${(torneo.top3 || []).includes(id) ? ' • TOP 3' : ''}</span>
+                </li>
+              `
+              )
+              .join('')}
+          </ul>`
+        : '<p class="empty-state">Este jugador todavía no tiene participaciones registradas.</p>'
+    }
+  `;
+}
+
+/* ================= EVENTOS ================= */
+
+function generarIdEvento(titulo) {
+  const base = LigaCore.slugify(titulo) || `evento-${Date.now()}`;
+  const usados = new Set(estado.eventos.map((e) => e.id));
+  if (!usados.has(base)) return base;
+  let n = 2;
+  while (usados.has(`${base}-${n}`)) n += 1;
+  return `${base}-${n}`;
 }
 
 function limpiarFormularioEvento() {
-  document.getElementById('evento-indice-edicion').value = '-1';
+  document.getElementById('evento-id-edicion').value = '';
   document.getElementById('titulo-form-evento').textContent = 'Crear Nuevo Evento';
   document.getElementById('btn-submit-evento').textContent = '+ Añadir Evento a la Lista';
   document.getElementById('btn-cancelar-edicion').classList.add('hidden');
@@ -716,28 +1207,28 @@ function limpiarFormularioEvento() {
   document.getElementById('ev-estado').value = 'Coordinando día y hora';
 }
 
-function cargarEventoEnFormulario(indice) {
-  const ev = estado.eventos[indice];
-  if (!ev) return;
+function cargarEventoEnFormulario(id) {
+  const evento = estado.eventos.find((e) => e.id === id);
+  if (!evento) return;
 
-  document.getElementById('evento-indice-edicion').value = String(indice);
+  document.getElementById('evento-id-edicion').value = id;
   document.getElementById('titulo-form-evento').textContent = 'Editando Evento Seleccionado';
   document.getElementById('btn-submit-evento').textContent = 'Aplicar Cambios al Evento';
   document.getElementById('btn-cancelar-edicion').classList.remove('hidden');
 
-  document.getElementById('ev-titulo').value = ev.titulo;
+  document.getElementById('ev-titulo').value = evento.titulo;
   document.getElementById('ev-formato').value = [
     'Fecha de Liga',
     'Reunión RescueRiboh',
     'Especial / Cierre de Temporada',
-  ].includes(ev.formato)
-    ? ev.formato
+  ].includes(evento.formato)
+    ? evento.formato
     : 'Especial / Cierre de Temporada';
-  document.getElementById('ev-estado').value = ev.estado;
-  document.getElementById('ev-fecha').value = ev.fecha;
-  document.getElementById('ev-horario').value = ev.horario;
-  document.getElementById('ev-lugar').value = ev.lugar;
-  document.getElementById('ev-detalle').value = ev.detalle;
+  document.getElementById('ev-estado').value = evento.estado;
+  document.getElementById('ev-fecha').value = evento.fechaISO;
+  document.getElementById('ev-horario').value = evento.horario;
+  document.getElementById('ev-lugar').value = evento.lugar;
+  document.getElementById('ev-detalle').value = evento.detalle;
 
   document.getElementById('form-evento').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
@@ -745,6 +1236,7 @@ function cargarEventoEnFormulario(indice) {
 function renderizarListaAdminEventos() {
   const contenedor = document.getElementById('admin-eventos-lista');
   const contador = document.getElementById('total-eventos');
+  if (!contenedor || !contador) return;
   contador.textContent = String(estado.eventos.length);
 
   if (!estado.eventos.length) {
@@ -753,505 +1245,73 @@ function renderizarListaAdminEventos() {
   }
 
   contenedor.innerHTML = estado.eventos
-    .map(
-      (ev, idx) => `
-      <article class="admin-event-item" data-index="${idx}">
-        <div class="admin-event-item-top">
-          <div>
-            <span class="format-badge ${
-              normalizarTexto(ev.formato).includes('liga') || normalizarTexto(ev.formato).includes('avanzado')
-                ? 'format-avanzado'
-                : normalizarTexto(ev.formato).includes('reunion')
-                ? 'format-time-wizard'
-                : 'format-default'
-            }">${escaparHTML(ev.formato)}</span>
-            <h4 class="admin-event-title">${escaparHTML(ev.titulo)}</h4>
-            <p class="admin-event-sub">${escaparHTML(ev.fecha)} • ${escaparHTML(ev.horario)}</p>
-            <p class="admin-event-sub">${escaparHTML(ev.lugar)}</p>
-          </div>
-        </div>
+    .map((evento) => {
+      const formato = normalizarTexto(evento.formato);
+      const claseFormato =
+        formato.includes('liga') || formato.includes('avanzado')
+          ? 'format-avanzado'
+          : formato.includes('reunion')
+          ? 'format-time-wizard'
+          : 'format-default';
 
-        <div class="admin-event-actions">
-          <button type="button" class="btn-ghost-sm btn-editar-ev">Editar</button>
-          <button type="button" class="btn-ghost-sm btn-subir-ev" ${idx === 0 ? 'disabled' : ''}>↑ Subir</button>
-          <button type="button" class="btn-ghost-sm btn-bajar-ev" ${
-            idx === estado.eventos.length - 1 ? 'disabled' : ''
-          }>↓ Bajar</button>
-          <button type="button" class="btn-outline-danger btn-borrar-ev">Eliminar</button>
-        </div>
-      </article>
-    `
-    )
+      return `
+        <article class="admin-event-item" data-evento-id="${escaparHTML(evento.id)}">
+          <div class="admin-event-item-top">
+            <div>
+              <span class="format-badge ${claseFormato}">${escaparHTML(evento.formato)}</span>
+              <h4 class="admin-event-title">${escaparHTML(evento.titulo)}</h4>
+              <p class="admin-event-sub">${escaparHTML(
+                LigaCore.formatearFechaISO(evento.fechaISO)
+              )} • ${escaparHTML(evento.horario)}</p>
+              <p class="admin-event-sub">${escaparHTML(evento.lugar)}</p>
+            </div>
+          </div>
+
+          <div class="admin-event-actions">
+            <button type="button" class="btn-ghost-sm btn-editar-ev">Editar</button>
+            <button type="button" class="btn-ghost-sm btn-subir-ev">↑ Subir</button>
+            <button type="button" class="btn-ghost-sm btn-bajar-ev">↓ Bajar</button>
+            <button type="button" class="btn-outline-danger btn-borrar-ev">Eliminar</button>
+          </div>
+        </article>
+      `;
+    })
     .join('');
 }
 
-/* ================= TORNEO EN CURSO / RONDAS SUIZAS (data/torneo.json) ================= */
-
-function crearTorneoVacio() {
-  return {
-    torneoActivo: false,
-    titulo: '',
-    rondaActual: 0,
-    maxRondas: 0,
-    participantes: [],
-    rondas: [],
-  };
-}
-
-/**
- * Calcula el límite oficial de rondas suizas según la cantidad de duelistas:
- * - 2 jugadores: 1 ronda
- * - 3 jugadores: 2 rondas
- * - 4 a 8 jugadores: 3 rondas
- * - 9 a 16 jugadores: 4 rondas
- * - 17 a 32 jugadores: 5 rondas
- * - 33 a 64 jugadores: 6 rondas
- * - 65+ jugadores: ceil(log2(n))
- */
-function calcularMaxRondasSuizas(cantidadJugadores) {
-  const n = Number(cantidadJugadores) || 0;
-  if (n < 2) return 0;
-  if (n === 2) return 1;
-  if (n === 3) return 2;
-  if (n <= 8) return 3;
-  return Math.ceil(Math.log2(n));
-}
-
-/** Sanea lo leído de torneo.json para trabajar siempre con la misma forma. */
-function normalizarTorneo(datos) {
-  if (!datos || typeof datos !== 'object') return crearTorneoVacio();
-
-  const participantes = Array.isArray(datos.participantes)
-    ? datos.participantes
-        .map((p) => ({
-          nombre: String(p.nombre || '').trim(),
-          deck: String(p.deck || ''),
-          puntos: Number(p.puntos) || 0,
-          victorias: Number(p.victorias) || 0,
-          derrotas: Number(p.derrotas) || 0,
-        }))
-        .filter((p) => p.nombre)
-    : [];
-
-  const rondas = Array.isArray(datos.rondas)
-    ? datos.rondas.map((r, i) => ({
-        numero: Number(r.numero) || i + 1,
-        mesas: Array.isArray(r.mesas)
-          ? r.mesas.map((m, j) => ({
-              mesa: Number(m.mesa) || j + 1,
-              j1: String(m.j1 || ''),
-              j2: m.j2 ? String(m.j2) : null,
-              resultado: m.resultado || null,
-            }))
-          : [],
-      }))
-    : [];
-
-  const maxCalculado = calcularMaxRondasSuizas(participantes.length);
-
-  return {
-    torneoActivo: Boolean(datos.torneoActivo),
-    titulo: String(datos.titulo || ''),
-    rondaActual: rondas.length,
-    maxRondas: Boolean(datos.torneoActivo) ? Number(datos.maxRondas) || maxCalculado : 0,
-    participantes,
-    rondas,
-  };
-}
-
-function construirJSONTorneo() {
-  const t = estado.torneo;
-  return {
-    torneoActivo: t.torneoActivo,
-    titulo: t.titulo,
-    rondaActual: t.rondaActual,
-    maxRondas: t.torneoActivo ? t.maxRondas || calcularMaxRondasSuizas(t.participantes.length) : 0,
-    participantes: t.participantes,
-    rondas: t.rondas,
-  };
-}
-
-function obtenerRondaEnCurso() {
-  const rondas = estado.torneo.rondas;
-  return rondas.length ? rondas[rondas.length - 1] : null;
-}
-
-function contarMesasPendientes(ronda) {
-  return ronda ? ronda.mesas.filter((m) => !m.resultado).length : 0;
-}
-
-/**
- * Recalcula puntos y récord de cada participante a partir de TODAS las rondas.
- * Derivar en vez de sumar/restar permite corregir resultados sin descuadres.
- */
-function recalcularPuntosTorneo() {
-  const porNombre = new Map();
-  estado.torneo.participantes.forEach((p) => {
-    p.puntos = 0;
-    p.victorias = 0;
-    p.derrotas = 0;
-    porNombre.set(p.nombre, p);
-  });
-
-  estado.torneo.rondas.forEach((ronda) => {
-    ronda.mesas.forEach((m) => {
-      const p1 = porNombre.get(m.j1);
-      const p2 = m.j2 ? porNombre.get(m.j2) : null;
-
-      if (m.resultado === 'BYE') {
-        if (p1) {
-          p1.puntos += PUNTOS_BYE;
-          p1.victorias += 1;
-        }
-        return;
-      }
-
-      const regla = PUNTOS_RESULTADO[m.resultado];
-      if (!regla) return;
-
-      const ganaJ1 = m.resultado === '2-0' || m.resultado === '2-1';
-      const ganaJ2 = m.resultado === '1-2' || m.resultado === '0-2';
-
-      if (p1) {
-        p1.puntos += regla.pts1;
-        if (ganaJ1) p1.victorias += 1;
-        else p1.derrotas += 1; // Incluye Doble Derrota
-      }
-      if (p2) {
-        p2.puntos += regla.pts2;
-        if (ganaJ2) p2.victorias += 1;
-        else p2.derrotas += 1;
-      }
-    });
-  });
-}
-
-function obtenerHistorialTorneo() {
-  const rivales = new Map();
-  const conBye = new Set();
-
-  estado.torneo.rondas.forEach((ronda) => {
-    ronda.mesas.forEach((m) => {
-      if (!m.j2) {
-        conBye.add(m.j1);
-        return;
-      }
-      if (!rivales.has(m.j1)) rivales.set(m.j1, new Set());
-      if (!rivales.has(m.j2)) rivales.set(m.j2, new Set());
-      rivales.get(m.j1).add(m.j2);
-      rivales.get(m.j2).add(m.j1);
-    });
-  });
-
-  return { rivales, conBye };
-}
-
-function barajar(lista) {
-  const copia = [...lista];
-  for (let i = copia.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copia[i], copia[j]] = [copia[j], copia[i]];
-  }
-  return copia;
-}
-
-function iniciarTorneo() {
-  const seleccionados = [...document.querySelectorAll('#checkin-lista input[type="checkbox"]:checked')].map(
-    (cb) => cb.value
-  );
-
-  if (seleccionados.length < 2) {
-    mostrarAlerta('Seleccioná al menos 2 duelistas presentes para iniciar el torneo.', 'error');
-    return;
-  }
-
-  const titulo = document.getElementById('torneo-titulo').value.trim() || `Fecha del ${obtenerFechaHoy()}`;
-  const maxRondas = calcularMaxRondasSuizas(seleccionados.length);
-
-  estado.torneo = {
-    torneoActivo: true,
-    titulo,
-    rondaActual: 0,
-    maxRondas,
-    participantes: seleccionados.map((nombre) => {
-      const jugador = estado.jugadores.find((j) => j.nombre.trim() === nombre);
-      return { nombre, deck: jugador ? jugador.deck : '', puntos: 0, victorias: 0, derrotas: 0 };
-    }),
-    rondas: [],
-  };
-
-  actualizarEstadoCambios('torneo', true);
-  renderizarTorneo();
-  mostrarAlerta(
-    `Torneo "${titulo}" iniciado con ${seleccionados.length} duelistas (${maxRondas} ronda/s suiza/s). Generá la Ronda 1 para armar las mesas.`,
-    'info'
-  );
-}
-
-/**
- * Busca recursivamente (backtracking) un emparejamiento válido donde NINGÚN par de jugadores
- * haya jugado entre sí en rondas previas, priorizando cercanía de puntaje.
- */
-function buscarParejasSinRepetir(listaNombres, rivales) {
-  if (listaNombres.length === 0) return [];
-
-  const primero = listaNombres[0];
-  const yaEnfrentados = rivales.get(primero) || new Set();
-
-  for (let i = 1; i < listaNombres.length; i += 1) {
-    const candidato = listaNombres[i];
-    if (yaEnfrentados.has(candidato)) continue;
-
-    const restantes = listaNombres.slice(1, i).concat(listaNombres.slice(i + 1));
-    const restoMesas = buscarParejasSinRepetir(restantes, rivales);
-    if (restoMesas !== null) {
-      return [{ j1: primero, j2: candidato }, ...restoMesas];
-    }
-  }
-
-  return null;
-}
-
-/**
- * Arma las mesas de la ronda suiza garantizando cero enfrentamientos repetidos.
- * Si hay cantidad impar, asigna Bye al jugador de menor puntaje sin Bye previo
- * cuyo resto de jugadores admita emparejamiento completo sin revanchas.
- */
-function armarEmparejamientosSuizos(participantes, rivales, conBye) {
-  const ordenados = barajar(participantes)
-    .sort((a, b) => b.puntos - a.puntos)
-    .map((p) => p.nombre);
-
-  if (ordenados.length % 2 === 0) {
-    const parejas = buscarParejasSinRepetir(ordenados, rivales);
-    return parejas ? { parejas, jugadorBye: null } : null;
-  }
-
-  // Candidatos a Bye: de menor a mayor puntaje, priorizando quienes aún no tuvieron Bye
-  const sinByePrevio = [...ordenados].reverse().filter((nombre) => !conBye.has(nombre));
-  const conByePrevio = [...ordenados].reverse().filter((nombre) => conBye.has(nombre));
-  const candidatosBye = [...sinByePrevio, ...conByePrevio];
-
-  for (const candidatoBye of candidatosBye) {
-    const restantes = ordenados.filter((nombre) => nombre !== candidatoBye);
-    const parejas = buscarParejasSinRepetir(restantes, rivales);
-    if (parejas !== null) {
-      return { parejas, jugadorBye: candidatoBye };
-    }
-  }
-
-  return null;
-}
-
-/**
- * Emparejamiento suizo con límite de rondas según cantidad de jugadores y prohibición
- * estricta de repetir enfrentamientos previos.
- */
-function generarSiguienteRonda() {
-  const torneo = estado.torneo;
-  if (!torneo.torneoActivo) {
-    mostrarAlerta('Primero iniciá un torneo desde el Check-in.', 'error');
-    return;
-  }
-
-  const enCurso = obtenerRondaEnCurso();
-  const pendientes = contarMesasPendientes(enCurso);
-  if (pendientes > 0) {
-    mostrarAlerta(
-      `Faltan ${pendientes} resultado(s) en la Ronda ${enCurso.numero}. Cargalos antes de generar la siguiente.`,
-      'error'
-    );
-    return;
-  }
-
-  const maxRondas = torneo.maxRondas || calcularMaxRondasSuizas(torneo.participantes.length);
-  torneo.maxRondas = maxRondas;
-
-  if (torneo.rondas.length >= maxRondas) {
-    mostrarAlerta(
-      `Ya se alcanzó el límite de ${maxRondas} ronda(s) suiza(s) para ${torneo.participantes.length} duelistas. Cerrá el torneo para transferir los puntos.`,
-      'error'
-    );
-    return;
-  }
-
-  recalcularPuntosTorneo();
-  const { rivales, conBye } = obtenerHistorialTorneo();
-  const resultadoArmado = armarEmparejamientosSuizos(torneo.participantes, rivales, conBye);
-
-  if (!resultadoArmado) {
-    mostrarAlerta(
-      'No es posible armar otra ronda sin repetir enfrentamientos previos entre los participantes.',
-      'error'
-    );
-    return;
-  }
-
-  const mesas = resultadoArmado.parejas.map((par, idx) => ({
-    mesa: idx + 1,
-    j1: par.j1,
-    j2: par.j2,
-    resultado: null,
-  }));
-
-  if (resultadoArmado.jugadorBye) {
-    mesas.push({
-      mesa: mesas.length + 1,
-      j1: resultadoArmado.jugadorBye,
-      j2: null,
-      resultado: 'BYE',
-    });
-  }
-
-  torneo.rondas.push({ numero: torneo.rondas.length + 1, mesas });
-  torneo.rondaActual = torneo.rondas.length;
-
-  recalcularPuntosTorneo();
-  actualizarEstadoCambios('torneo', true);
-  renderizarTorneo();
-  mostrarAlerta(
-    `Ronda ${torneo.rondaActual} de ${maxRondas} generada (${mesas.length} mesa/s). Cargá los resultados de cada mesa.`,
-    'info'
-  );
-}
-
-/** Registra (o borra si se repite) el resultado de una mesa de la ronda en curso. */
-function registrarResultadoTorneo(indiceMesa, codigoResultado) {
-  const ronda = obtenerRondaEnCurso();
-  const mesa = ronda ? ronda.mesas[indiceMesa] : null;
-  if (!mesa || !mesa.j2 || !PUNTOS_RESULTADO[codigoResultado]) return;
-
-  mesa.resultado = mesa.resultado === codigoResultado ? null : codigoResultado;
-
-  recalcularPuntosTorneo();
-  actualizarEstadoCambios('torneo', true);
-  renderizarTorneo();
-}
-
-async function guardarTorneoEnGitHub() {
-  estado.shaTorneo = await guardarArchivoEnGitHub(
-    'data/torneo.json',
-    construirJSONTorneo(),
-    estado.shaTorneo,
-    estado.torneo.torneoActivo
-      ? `chore(torneo): ${estado.torneo.titulo} — ronda ${estado.torneo.rondaActual}`
-      : 'chore(torneo): cerrar torneo en curso'
-  );
-  actualizarEstadoCambios('torneo', false);
-}
-
-/**
- * Suma los puntos del torneo al ranking general, limpia torneo.json y guarda ambos archivos.
- * Se guarda primero el ranking: si luego falla torneo.json, el panel ya quedó limpio en memoria
- * y basta con volver a tocar "Guardar Torneo en GitHub".
- */
-async function finalizarTorneo() {
-  const torneo = estado.torneo;
-  if (!torneo.torneoActivo) return;
-
-  const pendientes = contarMesasPendientes(obtenerRondaEnCurso());
-  if (
-    pendientes > 0 &&
-    !window.confirm(`Hay ${pendientes} mesa(s) sin resultado en la ronda actual; no sumarán puntos. ¿Cerrar igual?`)
-  ) {
-    return;
-  }
-
-  recalcularPuntosTorneo();
-  const resumen = [...torneo.participantes]
-    .sort((a, b) => b.puntos - a.puntos)
-    .map((p) => `• ${p.nombre}: +${p.puntos}`)
-    .join('\n');
-
-  if (!window.confirm(`Se sumarán estos puntos al Ranking general:\n\n${resumen}\n\n¿Confirmás el cierre del torneo?`)) {
-    return;
-  }
-
-  // 1. Transferir puntos al ranking en memoria
-  torneo.participantes.forEach((p) => {
-    const jugador = estado.jugadores.find((j) => normalizarTexto(j.nombre) === normalizarTexto(p.nombre));
-    if (jugador) {
-      jugador.puntos += p.puntos;
-    } else {
-      // El jugador fue quitado del ranking durante el torneo: se lo vuelve a dar de alta
-      estado.jugadores.push({
-        uid: `jug-${contadorUid++}`,
-        nombre: p.nombre,
-        deck: p.deck,
-        puntos: p.puntos,
-        puntosBase: 0,
-        posicionOriginal: estado.jugadores.length + 1,
-      });
-    }
-  });
-
-  ordenarJugadoresEnMemoria();
-  marcarRankingModificado(true);
-
-  // 2. Limpiar el torneo
-  estado.torneo = crearTorneoVacio();
-  actualizarEstadoCambios('torneo', true);
-
-  renderizarSelectoresMatch();
-  renderizarTablaAdminRanking();
-  renderizarTorneo();
-
-  // 3. Persistir ambos archivos
-  const botones = ['btn-finalizar-torneo', 'btn-guardar-ranking'].map((id) =>
-    document.getElementById(id)
-  );
-  botones.forEach((b) => {
-    b.disabled = true;
-  });
-
-  try {
-    mostrarAlerta('Guardando ranking y cerrando torneo en GitHub...', 'info');
-    await guardarRankingEnGitHub();
-    await guardarTorneoEnGitHub();
-    mostrarAlerta('¡Torneo cerrado! Los puntos ya están en el Ranking general y se verán en la web en ~1 minuto.', 'success');
-  } catch (error) {
-    mostrarAlerta(
-      `Los puntos se transfirieron en el panel, pero falló el guardado: ${error.message} Usá el botón "Guardar Ranking en GitHub" para reintentar.`,
-      'error'
-    );
-  } finally {
-    botones.forEach((b) => {
-      b.disabled = false;
-    });
-  }
-}
-
-/* ----- Render del Torneo ----- */
+/* ================= TORNEO ACTIVO ================= */
 
 function renderizarTorneo() {
   const torneo = estado.torneo;
   document.getElementById('torneo-checkin').classList.toggle('hidden', torneo.torneoActivo);
   document.getElementById('torneo-gestion').classList.toggle('hidden', !torneo.torneoActivo);
 
-  // El botón de cerrar torneo solo se habilita si hay torneo activo
   const btnCerrar = document.getElementById('btn-finalizar-torneo');
   if (btnCerrar) btnCerrar.disabled = !torneo.torneoActivo;
+  const btnGuardar = document.getElementById('btn-guardar-torneo');
+  if (btnGuardar) btnGuardar.disabled = !torneo.torneoActivo;
 
   if (!torneo.torneoActivo) {
     renderizarCheckin();
     return;
   }
 
-  recalcularPuntosTorneo();
+  sincronizarPuntosTorneo();
   const enCurso = obtenerRondaEnCurso();
-  const pendientes = contarMesasPendientes(enCurso);
-  const maxRondas = torneo.maxRondas || calcularMaxRondasSuizas(torneo.participantes.length);
+  const pendientes = LigaCore.contarMesasPendientes(enCurso);
+  const maxRondas =
+    torneo.maxRondas || LigaCore.calcularMaxRondasSuizas(torneo.participantes.length);
   const limiteAlcanzado = Boolean(enCurso) && enCurso.numero >= maxRondas;
 
   document.getElementById('torneo-titulo-activo').textContent = torneo.titulo;
   if (!enCurso) {
-    document.getElementById('torneo-resumen').textContent = `${torneo.participantes.length} duelistas • Máximo ${maxRondas} ronda(s) suiza(s) • Listo para generar la Ronda 1`;
+    document.getElementById('torneo-resumen').textContent = `${torneo.participantes.length} duelistas • Máximo ${maxRondas} ronda(s) • Listo para generar la Ronda 1`;
   } else if (limiteAlcanzado && pendientes === 0) {
-    document.getElementById('torneo-resumen').textContent = `${torneo.participantes.length} duelistas • Rondas completadas (${enCurso.numero} de ${maxRondas}) • Listo para cerrar el torneo`;
+    document.getElementById('torneo-resumen').textContent = `${torneo.participantes.length} duelistas • Rondas completadas (${enCurso.numero} de ${maxRondas}) • Listo para cerrar`;
   } else {
     document.getElementById('torneo-resumen').textContent = `${torneo.participantes.length} duelistas • Ronda ${enCurso.numero} de ${maxRondas} ${
       pendientes ? `en juego (${pendientes} mesa/s pendiente/s)` : 'completa'
-    }`;
+    } • Guardado ${torneo.guardadoEn ? 'reciente' : 'pendiente'}`;
   }
 
   const btnGenerar = document.getElementById('btn-generar-ronda');
@@ -1271,11 +1331,17 @@ function renderizarTorneo() {
 
 function renderizarCheckin() {
   const contenedor = document.getElementById('checkin-lista');
-  const marcados = new Set(
-    [...contenedor.querySelectorAll('input[type="checkbox"]:checked')].map((cb) => cb.value)
-  );
+  if (!contenedor) return;
 
-  const jugadores = estado.jugadores
+  const previos = new Map();
+  contenedor.querySelectorAll('.checkin-item').forEach((item) => {
+    const id = item.dataset.jugadorId;
+    const check = item.querySelector('input[type="checkbox"]');
+    const deck = item.querySelector('.checkin-deck-input');
+    previos.set(id, { marcado: Boolean(check && check.checked), deck: deck ? deck.value : '' });
+  });
+
+  const jugadores = estado.ranking
     .filter((j) => j.nombre.trim())
     .slice()
     .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
@@ -1283,39 +1349,326 @@ function renderizarCheckin() {
   if (!jugadores.length) {
     contenedor.innerHTML =
       '<div class="empty-state">No hay duelistas en el ranking. Agregalos desde la pestaña «Ranking y Jugadores».</div>';
-  } else {
-    contenedor.innerHTML = jugadores
-      .map((j) => {
-        const nombre = j.nombre.trim();
-        return `
-          <label class="checkin-item">
-            <input type="checkbox" value="${escaparHTML(nombre)}" ${marcados.has(nombre) ? 'checked' : ''} />
-            <span class="checkin-nombre">${escaparHTML(nombre)}</span>
-            <span class="checkin-deck">${escaparHTML(j.deck || 'Sin deck')}</span>
-          </label>
-        `;
-      })
-      .join('');
+    actualizarContadorCheckin();
+    return;
   }
 
+  contenedor.innerHTML = jugadores
+    .map((j) => {
+      const registro = buscarJugadorRegistro(j.id);
+      const previo = previos.get(j.id);
+      const deck = previo && previo.deck ? previo.deck : (registro && registro.deckActual) || j.deck || '';
+      return `
+        <div class="checkin-item" data-jugador-id="${escaparHTML(j.id)}">
+          <label class="checkin-check">
+            <input type="checkbox" value="${escaparHTML(j.id)}" ${
+              previo && previo.marcado ? 'checked' : ''
+            } />
+            <span class="checkin-nombre">${escaparHTML(j.nombre)}</span>
+          </label>
+          <input type="text" class="checkin-deck-input" list="decks-disponibles"
+            value="${escaparHTML(deck)}" placeholder="Deck para esta fecha"
+            aria-label="Deck de ${escaparHTML(j.nombre)} para esta fecha" />
+          <span class="checkin-restriccion" data-restriccion="${escaparHTML(j.id)}"></span>
+        </div>
+      `;
+    })
+    .join('');
+
   actualizarContadorCheckin();
+  actualizarAvisosCheckin();
 }
 
 function actualizarContadorCheckin() {
   const total = document.querySelectorAll('#checkin-lista input[type="checkbox"]:checked').length;
-  const maxRondas = calcularMaxRondasSuizas(total);
-  const detalleRondas = total >= 2 ? ` • ${maxRondas} ronda${maxRondas === 1 ? '' : 's'} suiza${maxRondas === 1 ? '' : 's'}` : '';
-  document.getElementById('checkin-contador').textContent = `${total} seleccionado${total === 1 ? '' : 's'}${detalleRondas}`;
-  document.getElementById('btn-iniciar-torneo').disabled = total < 2;
+  const maxRondas = LigaCore.calcularMaxRondasSuizas(total);
+  const detalleRondas =
+    total >= 2
+      ? ` • ${maxRondas} ronda${maxRondas === 1 ? '' : 's'} suiza${maxRondas === 1 ? '' : 's'}`
+      : '';
+  const contador = document.getElementById('checkin-contador');
+  if (contador) contador.textContent = `${total} seleccionado${total === 1 ? '' : 's'}${detalleRondas}`;
+  const btn = document.getElementById('btn-iniciar-torneo');
+  if (btn) btn.disabled = total < 2;
 }
 
-function obtenerPuntosParticipante(nombre) {
-  const p = estado.torneo.participantes.find((x) => x.nombre === nombre);
-  return p ? p.puntos : 0;
+function actualizarAvisosCheckin() {
+  document.querySelectorAll('#checkin-lista .checkin-item').forEach((item) => {
+    const id = item.dataset.jugadorId;
+    const deckInput = item.querySelector('.checkin-deck-input');
+    const aviso = item.querySelector('.checkin-restriccion');
+    if (!aviso || !deckInput) return;
+    const deck = deckInput.value.trim();
+    const check = item.querySelector('input[type="checkbox"]');
+    const seleccionado = Boolean(check && check.checked);
+
+    if (!seleccionado) {
+      aviso.textContent = '';
+      aviso.className = 'checkin-restriccion';
+      return;
+    }
+
+    if (!deck) {
+      aviso.textContent = 'Deck requerido';
+      aviso.className = 'checkin-restriccion deck-warning';
+      return;
+    }
+
+    const restriccion = LigaCore.evaluarRestriccionDeck(
+      id,
+      deck,
+      estado.historialIndex.torneos
+    );
+
+    if (restriccion.requiere) {
+      aviso.textContent = `Repite deck del ${LigaCore.formatearFechaISO(restriccion.fecha)} (TOP 3)`;
+      aviso.className = 'checkin-restriccion deck-warning';
+    } else {
+      aviso.textContent = 'OK';
+      aviso.className = 'checkin-restriccion deck-ok';
+    }
+  });
+}
+
+function obtenerRondaEnCurso() {
+  const rondas = estado.torneo.rondas;
+  return rondas.length ? rondas[rondas.length - 1] : null;
+}
+
+function sincronizarPuntosTorneo() {
+  if (!estado.torneo.torneoActivo && !estado.torneo.participantes.length) return;
+  estado.torneo.participantes = LigaCore.recalcularPuntosTorneo(
+    estado.torneo.participantes,
+    estado.torneo.rondas
+  );
+}
+
+async function iniciarTorneo() {
+  const seleccionados = [
+    ...document.querySelectorAll('#checkin-lista input[type="checkbox"]:checked'),
+  ].map((check) => {
+    const item = check.closest('.checkin-item');
+    return {
+      jugadorId: check.value,
+      deck: item.querySelector('.checkin-deck-input').value.trim(),
+    };
+  });
+
+  if (seleccionados.length < 2) {
+    mostrarAlerta('Seleccioná al menos 2 duelistas presentes para iniciar el torneo.', 'error');
+    return;
+  }
+
+  const sinDeck = seleccionados.filter((s) => !s.deck);
+  if (sinDeck.length) {
+    const nombres = sinDeck
+      .map((s) => {
+        const jugador = buscarJugadorRanking(s.jugadorId);
+        return jugador ? jugador.nombre : s.jugadorId;
+      })
+      .join(', ');
+    mostrarAlerta(`Cargá el deck de: ${nombres}.`, 'error');
+    return;
+  }
+
+  const conflictos = seleccionados
+    .map((s) => {
+      const restriccion = LigaCore.evaluarRestriccionDeck(
+        s.jugadorId,
+        s.deck,
+        estado.historialIndex.torneos
+      );
+      if (!restriccion.requiere) return null;
+      const jugador = buscarJugadorRanking(s.jugadorId);
+      return {
+        jugadorId: s.jugadorId,
+        nombre: jugador ? jugador.nombre : s.jugadorId,
+        deck: s.deck,
+        deckAnterior: restriccion.deckUsado,
+        fecha: restriccion.fecha,
+        torneoId: restriccion.torneoId,
+      };
+    })
+    .filter(Boolean);
+
+  const excepcionesDeck = [];
+  if (conflictos.length) {
+    const detalle = conflictos
+      .map(
+        (c) =>
+          `• ${c.nombre}: repite "${c.deck}" del ${LigaCore.formatearFechaISO(c.fecha)}`
+      )
+      .join('\n');
+    const continuar = window.confirm(
+      `La regla TOP 3 indica que estos jugadores deben cambiar de deck:\n\n${detalle}\n\n¿Registrar una excepción y continuar igualmente?`
+    );
+    if (!continuar) return;
+    const motivo = window.prompt(
+      'Motivo de la excepción (queda registrado en el historial del torneo):',
+      'Excepción autorizada por el organizador'
+    );
+    if (motivo === null) return;
+    conflictos.forEach((c) => {
+      excepcionesDeck.push({
+        jugadorId: c.jugadorId,
+        nombre: c.nombre,
+        deckRepetido: c.deck,
+        deckAnterior: c.deckAnterior,
+        torneoAnteriorId: c.torneoId,
+        fechaAnterior: c.fecha,
+        motivo: motivo.trim() || 'Sin motivo especificado',
+        autorizadoEn: new Date().toISOString(),
+        operador: estado.operador,
+      });
+    });
+  }
+
+  const titulo =
+    document.getElementById('torneo-titulo').value.trim() ||
+    `Fecha del ${LigaCore.formatearFechaISO(LigaCore.obtenerFechaHoyISO())}`;
+  const fecha =
+    document.getElementById('torneo-fecha').value || LigaCore.obtenerFechaHoyISO();
+  const maxRondas = LigaCore.calcularMaxRondasSuizas(seleccionados.length);
+
+  estado.torneo = {
+    version: 2,
+    torneoActivo: true,
+    id: idUnicoTorneo(fecha, titulo),
+    titulo,
+    fecha,
+    creadoEn: new Date().toISOString(),
+    guardadoEn: '',
+    rondaActual: 0,
+    maxRondas,
+    participantes: seleccionados.map((s) => {
+      const jugador = buscarJugadorRanking(s.jugadorId);
+      return {
+        jugadorId: s.jugadorId,
+        nombre: jugador ? jugador.nombre : s.jugadorId,
+        deck: s.deck,
+        puntos: 0,
+        victorias: 0,
+        derrotas: 0,
+      };
+    }),
+    rondas: [],
+    excepcionesDeck,
+  };
+
+  actualizarEstadoCambios('torneo', true);
+  renderizarTorneo();
+  guardarBackupLocalTorneo();
+  await guardarTorneoActivo(true);
+  mostrarAlerta(
+    `Torneo "${titulo}" iniciado con ${seleccionados.length} duelistas (${maxRondas} ronda/s). Generá la Ronda 1.`,
+    'info'
+  );
+}
+
+function generarSiguienteRonda() {
+  const torneo = estado.torneo;
+  if (!torneo.torneoActivo) {
+    mostrarAlerta('Primero iniciá un torneo desde el Check-in.', 'error');
+    return;
+  }
+
+  const enCurso = obtenerRondaEnCurso();
+  const pendientes = LigaCore.contarMesasPendientes(enCurso);
+  if (pendientes > 0) {
+    mostrarAlerta(
+      `Faltan ${pendientes} resultado(s) en la Ronda ${enCurso.numero}. Cargalos antes de generar la siguiente.`,
+      'error'
+    );
+    return;
+  }
+
+  const maxRondas =
+    torneo.maxRondas || LigaCore.calcularMaxRondasSuizas(torneo.participantes.length);
+  torneo.maxRondas = maxRondas;
+
+  if (torneo.rondas.length >= maxRondas) {
+    mostrarAlerta(
+      `Ya se alcanzó el límite de ${maxRondas} ronda(s) para ${torneo.participantes.length} duelistas. Cerrá el torneo para transferir los puntos.`,
+      'error'
+    );
+    return;
+  }
+
+  sincronizarPuntosTorneo();
+  const rivales = new Map();
+  const conBye = new Set();
+  torneo.rondas.forEach((ronda) => {
+    (ronda.mesas || []).forEach((mesa) => {
+      if (!mesa.j2Id || mesa.resultado === 'BYE') {
+        if (mesa.j1Id) conBye.add(mesa.j1Id);
+        return;
+      }
+      if (!rivales.has(mesa.j1Id)) rivales.set(mesa.j1Id, new Set());
+      if (!rivales.has(mesa.j2Id)) rivales.set(mesa.j2Id, new Set());
+      rivales.get(mesa.j1Id).add(mesa.j2Id);
+      rivales.get(mesa.j2Id).add(mesa.j1Id);
+    });
+  });
+
+  const armado = LigaCore.armarEmparejamientosSuizos(
+    torneo.participantes,
+    rivales,
+    conBye
+  );
+
+  if (!armado) {
+    mostrarAlerta(
+      'No es posible armar otra ronda sin repetir enfrentamientos previos entre los participantes.',
+      'error'
+    );
+    return;
+  }
+
+  const mesas = armado.parejas.map((par, indice) => ({
+    mesa: indice + 1,
+    j1Id: par.j1,
+    j2Id: par.j2,
+    resultado: null,
+  }));
+
+  if (armado.jugadorBye) {
+    mesas.push({
+      mesa: mesas.length + 1,
+      j1Id: armado.jugadorBye,
+      j2Id: null,
+      resultado: 'BYE',
+    });
+  }
+
+  torneo.rondas.push({ numero: torneo.rondas.length + 1, mesas });
+  torneo.rondaActual = torneo.rondas.length;
+  sincronizarPuntosTorneo();
+  actualizarEstadoCambios('torneo', true);
+  renderizarTorneo();
+  guardarBackupLocalTorneo();
+  programarAutosaveTorneo();
+  mostrarAlerta(
+    `Ronda ${torneo.rondaActual} de ${maxRondas} generada (${mesas.length} mesa/s).`,
+    'info'
+  );
+}
+
+function registrarResultadoTorneo(indiceMesa, codigoResultado) {
+  const ronda = obtenerRondaEnCurso();
+  const mesa = ronda ? ronda.mesas[indiceMesa] : null;
+  if (!mesa || !mesa.j2Id || !LigaCore.PUNTOS_RESULTADO[codigoResultado]) return;
+
+  mesa.resultado = mesa.resultado === codigoResultado ? null : codigoResultado;
+  sincronizarPuntosTorneo();
+  actualizarEstadoCambios('torneo', true);
+  renderizarTorneo();
+  guardarBackupLocalTorneo();
+  programarAutosaveTorneo();
 }
 
 function renderizarMesasTorneo(ronda) {
   const contenedor = document.getElementById('torneo-mesas');
+  if (!contenedor) return;
 
   if (!ronda) {
     contenedor.innerHTML =
@@ -1323,6 +1676,9 @@ function renderizarMesasTorneo(ronda) {
     return;
   }
 
+  const participantes = new Map(
+    estado.torneo.participantes.map((p) => [p.jugadorId, p])
+  );
   const botones = [
     { res: '2-0', titulo: '2 - 0', detalle: '+2 / 0', clase: 'win-left' },
     { res: '2-1', titulo: '2 - 1', detalle: '+2 / +1', clase: 'win-left' },
@@ -1332,43 +1688,53 @@ function renderizarMesasTorneo(ronda) {
   ];
 
   contenedor.innerHTML = ronda.mesas
-    .map((m, indice) => {
-      if (!m.j2) {
+    .map((mesa, indice) => {
+      const j1 = participantes.get(mesa.j1Id);
+      const j2 = participantes.get(mesa.j2Id);
+
+      if (!j2) {
         return `
           <article class="mesa-card terminada">
             <div class="mesa-card-top">
-              <span class="mesa-numero">Mesa ${m.mesa}</span>
-              <span class="mesa-estado-badge terminada">Bye (+${PUNTOS_BYE})</span>
+              <span class="mesa-numero">Mesa ${mesa.mesa}</span>
+              <span class="mesa-estado-badge terminada">Bye (+${LigaCore.PUNTOS_BYE})</span>
             </div>
-            <p class="mesa-bye-texto"><strong>${escaparHTML(m.j1)}</strong> descansa esta ronda y suma victoria automática.</p>
+            <p class="mesa-bye-texto"><strong>${escaparHTML(
+              j1 ? j1.nombre : mesa.j1Id
+            )}</strong> descansa esta ronda y suma victoria automática.</p>
           </article>
         `;
       }
 
-      const terminada = Boolean(m.resultado);
+      const terminada = Boolean(mesa.resultado);
       const textoEstado = terminada
-        ? m.resultado === 'empate'
+        ? mesa.resultado === 'empate'
           ? 'Doble Derrota'
-          : `Resultado ${m.resultado}`
+          : `Resultado ${mesa.resultado}`
         : 'En juego';
 
       return `
         <article class="mesa-card ${terminada ? 'terminada' : ''}">
           <div class="mesa-card-top">
-            <span class="mesa-numero">Mesa ${m.mesa}</span>
+            <span class="mesa-numero">Mesa ${mesa.mesa}</span>
             <span class="mesa-estado-badge ${terminada ? 'terminada' : 'en-juego'}">${textoEstado}</span>
           </div>
           <div class="mesa-jugadores">
-            <span class="mesa-jugador">${escaparHTML(m.j1)} <small>${obtenerPuntosParticipante(m.j1)} pts</small></span>
+            <span class="mesa-jugador">${escaparHTML(j1 ? j1.nombre : mesa.j1Id)} <small>${
+              j1 ? j1.puntos : 0
+            } pts</small></span>
             <span class="mesa-vs">VS</span>
-            <span class="mesa-jugador derecha">${escaparHTML(m.j2)} <small>${obtenerPuntosParticipante(m.j2)} pts</small></span>
+            <span class="mesa-jugador derecha">${escaparHTML(j2 ? j2.nombre : mesa.j2Id)} <small>${
+              j2 ? j2.puntos : 0
+            } pts</small></span>
           </div>
-          <div class="match-score-buttons" role="group" aria-label="Resultado de la Mesa ${m.mesa}">
+          <div class="match-score-buttons" role="group" aria-label="Resultado de la Mesa ${mesa.mesa}">
             ${botones
               .map(
                 (b) => `
-              <button type="button" class="score-btn ${b.clase} ${m.resultado === b.res ? 'selected' : ''}"
-                data-mesa="${indice}" data-res="${b.res}">
+              <button type="button" class="score-btn ${b.clase} ${
+                  mesa.resultado === b.res ? 'selected' : ''
+                }" data-mesa="${indice}" data-res="${b.res}">
                 <strong>${b.titulo}</strong>
                 <span>${b.detalle}</span>
               </button>`
@@ -1383,7 +1749,11 @@ function renderizarMesasTorneo(ronda) {
 
 function renderizarRondasAnteriores() {
   const contenedor = document.getElementById('torneo-rondas-anteriores');
+  if (!contenedor) return;
   const anteriores = estado.torneo.rondas.slice(0, -1);
+  const participantes = new Map(
+    estado.torneo.participantes.map((p) => [p.jugadorId, p])
+  );
 
   if (!anteriores.length) {
     contenedor.innerHTML = '';
@@ -1399,13 +1769,17 @@ function renderizarRondasAnteriores() {
         <summary>Ronda ${ronda.numero} (finalizada)</summary>
         <ul class="ronda-historial">
           ${ronda.mesas
-            .map((m) =>
-              m.j2
-                ? `<li>Mesa ${m.mesa}: ${escaparHTML(m.j1)} <strong>${
-                    m.resultado === 'empate' ? 'Doble Derrota' : escaparHTML(m.resultado || '—')
-                  }</strong> ${escaparHTML(m.j2)}</li>`
-                : `<li>Mesa ${m.mesa}: ${escaparHTML(m.j1)} — <strong>Bye</strong></li>`
-            )
+            .map((mesa) => {
+              const j1 = participantes.get(mesa.j1Id);
+              const j2 = participantes.get(mesa.j2Id);
+              return mesa.j2Id
+                ? `<li>Mesa ${mesa.mesa}: ${escaparHTML(j1 ? j1.nombre : mesa.j1Id)} <strong>${
+                    mesa.resultado === 'empate' ? 'Doble Derrota' : escaparHTML(mesa.resultado || '—')
+                  }</strong> ${escaparHTML(j2 ? j2.nombre : mesa.j2Id)}</li>`
+                : `<li>Mesa ${mesa.mesa}: ${escaparHTML(
+                    j1 ? j1.nombre : mesa.j1Id
+                  )} — <strong>Bye</strong></li>`;
+            })
             .join('')}
         </ul>
       </details>
@@ -1416,13 +1790,16 @@ function renderizarRondasAnteriores() {
 
 function renderizarPosicionesTorneo() {
   const tbody = document.getElementById('torneo-posiciones');
-  const ordenados = [...estado.torneo.participantes].sort(
-    (a, b) => b.puntos - a.puntos || b.victorias - a.victorias || a.nombre.localeCompare(b.nombre, 'es')
+  if (!tbody) return;
+
+  const ordenados = LigaCore.calcularStandings(
+    estado.torneo.participantes,
+    estado.torneo.rondas
   );
 
   tbody.innerHTML = ordenados
-    .map((p, i) => {
-      const pos = i + 1;
+    .map((p, indice) => {
+      const pos = indice + 1;
       return `
         <tr>
           <td><span class="pos-badge ${pos <= 3 ? `pos-${pos}` : ''}">${pos}</span></td>
@@ -1435,31 +1812,612 @@ function renderizarPosicionesTorneo() {
     .join('');
 }
 
-/* ================= GUARDADO DEL RANKING (reutilizable) ================= */
+/* ================= GUARDADO DEL TORNEO ACTIVO ================= */
 
-async function guardarRankingEnGitHub() {
-  const objeto = construirJSONRanking();
-  estado.shaRanking = await guardarArchivoEnGitHub(
-    'data/ranking.json',
-    objeto,
-    estado.shaRanking,
-    `chore(ranking): actualizar posiciones (${objeto.ultimaActualizacion})`
+function programarAutosaveTorneo() {
+  clearTimeout(estado.torneoSaveTimer);
+  estado.torneoSaveTimer = setTimeout(() => {
+    guardarTorneoActivo(true);
+  }, 2500);
+}
+
+async function guardarTorneoActivo(silencioso = false) {
+  if (!estado.torneo.torneoActivo) return;
+  if (estado.guardandoTorneo) {
+    // Si se pidió guardar mientras había otro guardado en curso, reintentar.
+    programarAutosaveTorneo();
+    return;
+  }
+  estado.guardandoTorneo = true;
+  const btn = document.getElementById('btn-guardar-torneo');
+  if (btn && !silencioso) {
+    btn.disabled = true;
+    btn.textContent = 'Guardando torneo...';
+  }
+
+  try {
+    estado.torneo.guardadoEn = new Date().toISOString();
+    estado.shaTorneo = await guardarArchivoEnGitHub(
+      'data/torneo.json',
+      construirJSONTorneo(),
+      estado.shaTorneo,
+      `chore(torneo): ${estado.torneo.titulo} — ronda ${estado.torneo.rondas.length}`
+    );
+    actualizarEstadoCambios('torneo', false);
+    guardarBackupLocalTorneo();
+    if (!silencioso) mostrarAlerta('Torneo guardado en GitHub.', 'success');
+    renderizarTorneo();
+  } catch (error) {
+    mostrarAlerta(`No se pudo guardar el torneo: ${error.message}`, 'error');
+  } finally {
+    estado.guardandoTorneo = false;
+    if (btn) {
+      btn.disabled = !estado.torneo.torneoActivo;
+      btn.textContent = 'Guardar Torneo';
+    }
+  }
+}
+
+function guardarBackupLocalTorneo() {
+  try {
+    if (estado.torneo.torneoActivo) {
+      localStorage.setItem(
+        STORAGE_KEY_BACKUP_TORNEO,
+        JSON.stringify({ torneo: estado.torneo, respaldadoEn: new Date().toISOString() })
+      );
+    } else {
+      localStorage.removeItem(STORAGE_KEY_BACKUP_TORNEO);
+    }
+  } catch {
+    /* localStorage puede estar bloqueado */
+  }
+}
+
+function revisarBackupLocalTorneo() {
+  let respaldo = null;
+  try {
+    const bruto = localStorage.getItem(STORAGE_KEY_BACKUP_TORNEO);
+    if (bruto) respaldo = JSON.parse(bruto);
+  } catch {
+    localStorage.removeItem(STORAGE_KEY_BACKUP_TORNEO);
+  }
+  if (!respaldo || !respaldo.torneo || !respaldo.torneo.torneoActivo) return;
+
+  const remotoActivo = estado.torneo.torneoActivo;
+  const remotoGuardado = estado.torneo.guardadoEn || '';
+  const localGuardado = respaldo.torneo.guardadoEn || '';
+  const localMasNuevo =
+    respaldo.torneo.id === estado.torneo.id &&
+    String(localGuardado).localeCompare(String(remotoGuardado)) > 0;
+
+  if (remotoActivo && !localMasNuevo) return;
+
+  const restaurar = window.confirm(
+    `Se encontró una copia local del torneo "${respaldo.torneo.titulo}".\n\n` +
+      `¿Querés recuperarla? (Recomendado si la última sesión se cerró de golpe).`
+  );
+  if (!restaurar) return;
+
+  estado.torneo = normalizarTorneo(respaldo.torneo);
+  actualizarEstadoCambios('torneo', true);
+  renderizarTorneo();
+  mostrarAlerta('Copia local recuperada. Revisá las rondas y guardá el torneo.', 'info');
+}
+
+/* ================= CIERRE TRANSACCIONAL + HISTORIAL ================= */
+
+function construirRegistroTorneo(standings, top3, resolucionTop3) {
+  const torneo = estado.torneo;
+  return {
+    version: 2,
+    id: torneo.id,
+    titulo: torneo.titulo,
+    fecha: torneo.fecha,
+    creadoEn: torneo.creadoEn,
+    cerradoEn: new Date().toISOString(),
+    operador: estado.operador || '',
+    maxRondas: torneo.maxRondas || LigaCore.calcularMaxRondasSuizas(torneo.participantes.length),
+    participantes: standings.map((p) => ({
+      jugadorId: p.jugadorId,
+      nombre: p.nombre,
+      deck: p.deck || '',
+      puntos: p.puntos,
+      victorias: p.victorias,
+      derrotas: p.derrotas,
+      posicionFinal: p.posicionFinal,
+    })),
+    rondas: torneo.rondas.map((ronda) => ({
+      numero: ronda.numero,
+      mesas: ronda.mesas.map((mesa) => ({
+        mesa: mesa.mesa,
+        j1Id: mesa.j1Id,
+        j2Id: mesa.j2Id,
+        resultado: mesa.resultado,
+      })),
+    })),
+    top3: top3.top3,
+    resolucionTop3,
+    puntosTransferidos: true,
+    excepcionesDeck: torneo.excepcionesDeck || [],
+  };
+}
+
+function construirResumenTorneo(registro) {
+  return {
+    id: registro.id,
+    titulo: registro.titulo,
+    fecha: registro.fecha,
+    cerradoEn: registro.cerradoEn,
+    rondas: registro.rondas.length,
+    participantesCount: registro.participantes.length,
+    top3: registro.top3,
+    participantes: registro.participantes.map((p) => ({
+      jugadorId: p.jugadorId,
+      nombre: p.nombre,
+      deck: p.deck,
+      puntos: p.puntos,
+      posicion: p.posicionFinal,
+    })),
+    archivo: `data/torneos/${registro.id}.json`,
+  };
+}
+
+async function finalizarTorneo() {
+  const torneo = estado.torneo;
+  if (!torneo.torneoActivo) return;
+
+  if (estado.historialIndex.torneos.some((t) => t.id === torneo.id)) {
+    mostrarAlerta(
+      `El torneo "${torneo.titulo}" ya figura en el historial. No se volverán a transferir puntos.`,
+      'error'
+    );
+    return;
+  }
+
+  const pendientes = LigaCore.contarMesasPendientes(obtenerRondaEnCurso());
+  if (
+    pendientes > 0 &&
+    !window.confirm(
+      `Hay ${pendientes} mesa(s) sin resultado en la ronda actual; no sumarán puntos. ¿Cerrar igual?`
+    )
+  ) {
+    return;
+  }
+
+  sincronizarPuntosTorneo();
+  const standings = LigaCore.calcularStandings(torneo.participantes, torneo.rondas);
+  const top3 = LigaCore.calcularTop3(standings, estado.corteTop);
+
+  let resolucionTop3 = 'auto';
+  if (top3.empateEnCorte) {
+    const nombres = top3.empatados.map((p) => `${p.nombre} (${p.puntos} pts)`).join(', ');
+    const continuar = window.confirm(
+      `Hay empate en el corte TOP ${top3.corte}: ${nombres}.\n\n` +
+        `El desempate automático usa victorias, enfrentamiento directo y orden alfabético. ` +
+        `Si querés definirlo manualmente, cancelá, ajustá los datos y volvé a cerrar.\n\n` +
+        `¿Continuar con el desempate automático?`
+    );
+    if (!continuar) return;
+    resolucionTop3 = 'auto-con-desempate';
+  }
+
+  const resumenTexto = standings
+    .map((p) => `• ${p.nombre}: ${p.puntos} pts (${p.victorias}-${p.derrotas})`)
+    .join('\n');
+
+  if (!window.confirm(`Se sumarán estos puntos al Ranking general:\n\n${resumenTexto}\n\n¿Confirmás el cierre del torneo?`)) {
+    return;
+  }
+
+  // Verificación final contra GitHub para no pisar un cierre hecho desde otro dispositivo.
+  let torneosRemotos = estado.historialIndex.torneos;
+  try {
+    const [resHistorial, resRankingRemoto, resJugadoresRemoto] = await Promise.all([
+      obtenerArchivoJSON('data/torneos/index.json'),
+      obtenerArchivoJSON('data/ranking.json'),
+      obtenerArchivoJSON('data/jugadores.json').catch((error) => {
+        if (error.status === 404) return null;
+        throw error;
+      }),
+    ]);
+
+    if (estado.shaRanking && resRankingRemoto.sha !== estado.shaRanking) {
+      mostrarAlerta(
+        'El ranking cambió en GitHub desde que abriste el panel. Recargá los datos antes de cerrar el torneo (no se transfirieron puntos).',
+        'error'
+      );
+      return;
+    }
+    if (
+      resJugadoresRemoto &&
+      estado.shaJugadores &&
+      resJugadoresRemoto.sha !== estado.shaJugadores
+    ) {
+      mostrarAlerta(
+        'El registro de jugadores/decks cambió en GitHub desde que abriste el panel. Recargá los datos antes de cerrar el torneo (no se transfirieron puntos).',
+        'error'
+      );
+      return;
+    }
+
+    const historialRemoto = normalizarHistorialIndex(resHistorial.datos);
+    if (historialRemoto.torneos.some((t) => t.id === torneo.id)) {
+      mostrarAlerta(
+        `El torneo "${torneo.titulo}" ya fue cerrado en GitHub. No se volverán a transferir puntos.`,
+        'error'
+      );
+      return;
+    }
+    torneosRemotos = historialRemoto.torneos;
+  } catch (error) {
+    if (error.status !== 404) {
+      mostrarAlerta(
+        `No se pudo verificar el historial remoto antes de cerrar: ${error.message}. No se transfirieron puntos.`,
+        'error'
+      );
+      return;
+    }
+  }
+
+  const actualizarDecks = document.getElementById('check-actualizar-decks').checked;
+  const registro = construirRegistroTorneo(standings, top3, resolucionTop3);
+  const resumen = construirResumenTorneo(registro);
+  const nuevoHistorial = {
+    version: 2,
+    torneos: [resumen, ...torneosRemotos.filter((t) => t.id !== resumen.id)],
+  };
+
+  const nuevoRanking = estado.ranking.map((j) => ({
+    ...j,
+    puntosBase: j.puntos,
+  }));
+
+  standings.forEach((p) => {
+    let jugador = nuevoRanking.find((j) => j.id === p.jugadorId);
+    if (!jugador) {
+      jugador = {
+        id: p.jugadorId,
+        nombre: p.nombre,
+        deck: p.deck,
+        puntos: 0,
+        puntosBase: 0,
+        posicion: 999,
+      };
+      nuevoRanking.push(jugador);
+    }
+    jugador.puntos += p.puntos;
+    jugador.nombre = p.nombre;
+    if (actualizarDecks && p.deck) jugador.deck = p.deck;
+  });
+
+  nuevoRanking.sort((a, b) => {
+    const dif = (Number(b.puntos) || 0) - (Number(a.puntos) || 0);
+    if (dif !== 0) return dif;
+    return String(a.nombre).localeCompare(String(b.nombre), 'es');
+  });
+
+  const nuevoRegistro = estado.jugadores.map((j) => ({ ...j }));
+  standings.forEach((p) => {
+    let jugador = nuevoRegistro.find((j) => j.id === p.jugadorId);
+    if (!jugador) {
+      jugador = {
+        id: p.jugadorId,
+        nombre: p.nombre,
+        deckActual: p.deck || 'Sin especificar',
+        activo: true,
+        creadoEn: LigaCore.obtenerFechaHoyISO(),
+      };
+      nuevoRegistro.push(jugador);
+    }
+    if (actualizarDecks && p.deck) jugador.deckActual = p.deck;
+  });
+
+  const torneoVacio = LigaCore.crearTorneoVacio();
+  const archivos = [
+    { ruta: 'data/ranking.json', contenido: textoJSON(construirJSONRankingBase(nuevoRanking)) },
+    { ruta: 'data/jugadores.json', contenido: textoJSON({ version: 2, jugadores: nuevoRegistro }) },
+    { ruta: `data/torneos/${registro.id}.json`, contenido: textoJSON(registro) },
+    { ruta: 'data/torneos/index.json', contenido: textoJSON(nuevoHistorial) },
+    { ruta: 'data/torneo.json', contenido: textoJSON(torneoVacio) },
+  ];
+
+  const botones = ['btn-finalizar-torneo', 'btn-guardar-torneo', 'btn-guardar-ranking'].map(
+    (id) => document.getElementById(id)
+  );
+  botones.forEach((b) => {
+    if (b) b.disabled = true;
+  });
+
+  try {
+    mostrarAlerta('Guardando ranking, decks e historial en un único commit...', 'info');
+    const resultado = await guardarArchivosAtomicos(
+      archivos,
+      `feat(historial): cerrar ${registro.titulo} (${registro.fecha})`
+    );
+
+    estado.shaRanking = resultado.shas['data/ranking.json'] || estado.shaRanking;
+    estado.shaJugadores = resultado.shas['data/jugadores.json'] || estado.shaJugadores;
+    estado.shaHistorial = resultado.shas['data/torneos/index.json'] || estado.shaHistorial;
+    estado.shaTorneo = resultado.shas['data/torneo.json'] || estado.shaTorneo;
+
+    estado.ranking = nuevoRanking.map((j) => ({ ...j, puntosBase: j.puntos }));
+    estado.jugadores = nuevoRegistro;
+    estado.historialIndex = nuevoHistorial;
+    estado.historialCache.set(registro.id, registro);
+    estado.torneo = torneoVacio;
+    estado.historialMatches = [];
+    actualizarEstadoCambios('ranking', false);
+    actualizarEstadoCambios('jugadores', false);
+    actualizarEstadoCambios('torneo', false);
+    localStorage.removeItem(STORAGE_KEY_BACKUP_TORNEO);
+    renderizarTodo();
+    mostrarAlerta(
+      '¡Torneo cerrado! Ranking, decks e historial se guardaron en un solo commit.',
+      'success'
+    );
+    activarTab('tab-historial');
+    renderizarDetalleHistorial(registro.id);
+  } catch (error) {
+    mostrarAlerta(
+      `No se pudo cerrar el torneo: ${error.message}. No se transfirieron puntos. Reintentá cuando se resuelva.`,
+      'error'
+    );
+  } finally {
+    botones.forEach((b) => {
+      if (!b) return;
+      if (b.id === 'btn-finalizar-torneo' || b.id === 'btn-guardar-torneo') {
+        b.disabled = !estado.torneo.torneoActivo;
+      } else if (b.id === 'btn-guardar-ranking') {
+        b.disabled = false;
+      }
+    });
+  }
+}
+
+function construirJSONRankingBase(ranking) {
+  return {
+    version: 2,
+    temporada:
+      (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.temporadaActual) || '2026-2027',
+    ultimaActualizacion: obtenerFechaHoy(),
+    corteTop: estado.corteTop,
+    jugadores: ranking.map((j, indice) => ({
+      id: j.id,
+      posicion: indice + 1,
+      nombre: j.nombre,
+      puntos: j.puntos,
+      deck: j.deck,
+    })),
+  };
+}
+
+/* ================= HISTORIAL EN EL PANEL ================= */
+
+function renderizarHistorial() {
+  const contenedor = document.getElementById('admin-historial-lista');
+  if (!contenedor) return;
+  const termino = normalizarTexto(estado.filtroHistorial);
+  const lista = estado.historialIndex.torneos
+    .slice()
+    .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
+    .filter((t) => {
+      if (!termino) return true;
+      const texto = [
+        t.titulo,
+        t.fecha,
+        ...(t.participantes || []).map((p) => `${p.nombre} ${p.deck}`),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return normalizarTexto(texto).includes(termino);
+    });
+
+  document.getElementById('total-historial').textContent = String(
+    estado.historialIndex.torneos.length
   );
 
-  // Reiniciar puntos base tras guardado exitoso
-  estado.jugadores.forEach((j) => {
+  if (!lista.length) {
+    contenedor.innerHTML =
+      '<div class="empty-state">Todavía no hay torneos cerrados en el historial.</div>';
+    return;
+  }
+
+  contenedor.innerHTML = lista
+    .map((torneo) => {
+      const top3 = (torneo.top3 || [])
+        .map((id) => (torneo.participantes || []).find((p) => p.jugadorId === id))
+        .filter(Boolean)
+        .map(
+          (p) =>
+            `<li><span>${escaparHTML(p.nombre)}</span><span class="deck-pill">${escaparHTML(
+              p.deck || 'Sin deck'
+            )}</span></li>`
+        )
+        .join('');
+
+      return `
+        <article class="admin-history-card" data-historial-id="${escaparHTML(torneo.id)}">
+          <div class="admin-history-card-header">
+            <div>
+              <span class="section-eyebrow">${escaparHTML(
+                LigaCore.formatearFechaISO(torneo.fecha)
+              )}</span>
+              <h4>${escaparHTML(torneo.titulo)}</h4>
+              <p class="card-helper">${torneo.participantesCount || 0} duelistas • ${
+                torneo.rondas || 0
+              } rondas</p>
+            </div>
+            <div class="admin-event-actions">
+              <button type="button" class="btn-ghost-sm btn-ver-historial-torneo">Ver detalle</button>
+              <button type="button" class="btn-ghost-sm btn-descargar-historial">Descargar JSON</button>
+            </div>
+          </div>
+          <ul class="admin-history-top3">${top3}</ul>
+        </article>
+      `;
+    })
+    .join('');
+}
+
+async function cargarRegistroHistorico(id) {
+  const encontrado = estado.historialIndex.torneos.find((t) => t.id === id);
+  if (!encontrado) return null;
+  if (estado.historialCache.has(id)) return estado.historialCache.get(id);
+  try {
+    const res = await obtenerArchivoJSON(encontrado.archivo || `data/torneos/${id}.json`);
+    estado.historialCache.set(id, res.datos);
+    return res.datos;
+  } catch (error) {
+    mostrarAlerta(`No se pudo leer el torneo histórico: ${error.message}`, 'error');
+    return null;
+  }
+}
+
+async function renderizarDetalleHistorial(id) {
+  const contenedor = document.getElementById('admin-historial-detalle');
+  if (!contenedor) return;
+
+  contenedor.classList.remove('hidden');
+  contenedor.innerHTML = '<div class="loading-state">Cargando detalle del torneo...</div>';
+  const registro = await cargarRegistroHistorico(id);
+  if (!registro) {
+    contenedor.classList.add('hidden');
+    return;
+  }
+
+  const participantes = new Map(
+    (registro.participantes || []).map((p) => [p.jugadorId, p])
+  );
+  const filas = (registro.participantes || [])
+    .slice()
+    .sort((a, b) => (a.posicionFinal || 999) - (b.posicionFinal || 999))
+    .map(
+      (p) => `
+        <tr class="${(registro.top3 || []).includes(p.jugadorId) ? 'top3-row' : ''}">
+          <td>${p.posicionFinal || '—'}</td>
+          <td>${escaparHTML(p.nombre)}</td>
+          <td><span class="deck-pill">${escaparHTML(p.deck || 'Sin deck')}</span></td>
+          <td>${p.victorias || 0}-${p.derrotas || 0}</td>
+          <td>${p.puntos || 0}</td>
+        </tr>
+      `
+    )
+    .join('');
+
+  const rondas = (registro.rondas || [])
+    .map(
+      (ronda) => `
+        <details>
+          <summary>Ronda ${ronda.numero}</summary>
+          <ul>
+            ${(ronda.mesas || [])
+              .map((mesa) => {
+                const j1 = participantes.get(mesa.j1Id);
+                const j2 = participantes.get(mesa.j2Id);
+                return mesa.j2Id
+                  ? `<li>Mesa ${mesa.mesa}: ${escaparHTML(j1 ? j1.nombre : mesa.j1Id)} <strong>${
+                      mesa.resultado === 'empate' ? 'Doble Derrota' : escaparHTML(mesa.resultado || '—')
+                    }</strong> ${escaparHTML(j2 ? j2.nombre : mesa.j2Id)}</li>`
+                  : `<li>Mesa ${mesa.mesa}: ${escaparHTML(
+                      j1 ? j1.nombre : mesa.j1Id
+                    )} — <strong>Bye</strong></li>`;
+              })
+              .join('')}
+          </ul>
+        </details>
+      `
+    )
+    .join('');
+
+  contenedor.innerHTML = `
+    <div class="deck-history-header">
+      <div>
+        <span class="section-eyebrow">Detalle histórico</span>
+        <h3>${escaparHTML(registro.titulo)}</h3>
+        <p class="card-helper">${escaparHTML(
+          LigaCore.formatearFechaISO(registro.fecha)
+        )} • Operador: ${escaparHTML(registro.operador || 'No registrado')}</p>
+      </div>
+      <button type="button" class="btn-ghost-sm" id="btn-cerrar-detalle-historial">Cerrar</button>
+    </div>
+    <div class="table-responsive">
+      <table class="admin-table history-standings-table">
+        <thead>
+          <tr><th>Pos</th><th>Jugador</th><th>Deck</th><th>V-D</th><th>Pts</th></tr>
+        </thead>
+        <tbody>${filas}</tbody>
+      </table>
+    </div>
+    <div class="history-rounds">${rondas}</div>
+  `;
+}
+
+function descargarJSON(objeto, nombreArchivo) {
+  const blob = new Blob([textoJSON(objeto)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = nombreArchivo;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ================= GUARDADO DE RANKING/JUGADORES/EVENTOS ================= */
+
+async function guardarRankingEnGitHub() {
+  sincronizarDecksRanking();
+  const rankingJSON = construirJSONRanking();
+  const jugadoresJSON = construirJSONJugadores();
+  const resultado = await guardarArchivosAtomicos(
+    [
+      { ruta: 'data/ranking.json', contenido: textoJSON(rankingJSON) },
+      { ruta: 'data/jugadores.json', contenido: textoJSON(jugadoresJSON) },
+    ],
+    `chore(ranking): actualizar posiciones y decks (${rankingJSON.ultimaActualizacion})`
+  );
+
+  estado.shaRanking = resultado.shas['data/ranking.json'] || estado.shaRanking;
+  estado.shaJugadores = resultado.shas['data/jugadores.json'] || estado.shaJugadores;
+
+  estado.ranking.forEach((j) => {
     j.puntosBase = j.puntos;
   });
   estado.historialMatches = [];
   actualizarEstadoCambios('ranking', false);
+  actualizarEstadoCambios('jugadores', false);
+  renderizarSelectoresMatch();
   renderizarHistorialMatches();
   renderizarTablaAdminRanking();
+  renderizarJugadores();
 }
 
-/* ================= REGISTRO DE EVENTOS DOM ================= */
+async function guardarJugadoresEnGitHub() {
+  await guardarRankingEnGitHub();
+}
+
+/* ================= TABS ================= */
+
+function activarTab(destino) {
+  document.querySelectorAll('.admin-tab').forEach((tab) => {
+    const activo = tab.dataset.tab === destino;
+    tab.classList.toggle('active', activo);
+    tab.setAttribute('aria-selected', activo ? 'true' : 'false');
+  });
+
+  document.querySelectorAll('.tab-panel').forEach((panel) => {
+    panel.classList.toggle('hidden', panel.id !== destino);
+  });
+
+  if (destino === 'tab-torneo') renderizarTorneo();
+  if (destino === 'tab-jugadores') renderizarJugadores();
+  if (destino === 'tab-historial') renderizarHistorial();
+}
+
+/* ================= EVENTOS DE UI ================= */
 
 function configurarEventosUI() {
-  // Mostrar/ocultar token
   document.getElementById('btn-toggle-token').addEventListener('click', (e) => {
     const input = document.getElementById('input-token');
     const esPassword = input.type === 'password';
@@ -1467,7 +2425,6 @@ function configurarEventosUI() {
     e.currentTarget.textContent = esPassword ? 'Ocultar' : 'Mostrar';
   });
 
-  // Login con GitHub
   document.getElementById('form-login').addEventListener('submit', (e) => {
     e.preventDefault();
     iniciarConexionGitHub(
@@ -1478,32 +2435,12 @@ function configurarEventosUI() {
     );
   });
 
-  // Cerrar sesión
   document.getElementById('btn-cerrar-sesion').addEventListener('click', cerrarSesion);
 
-  // Cambio de pestañas (Ranking / Eventos)
   document.querySelectorAll('.admin-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.admin-tab').forEach((t) => {
-        t.classList.remove('active');
-        t.setAttribute('aria-selected', 'false');
-      });
-      tab.classList.add('active');
-      tab.setAttribute('aria-selected', 'true');
-
-      const destino = tab.dataset.tab;
-      document.querySelectorAll('.tab-panel').forEach((panel) => {
-        panel.classList.toggle('hidden', panel.id !== destino);
-      });
-
-      // Refresca el check-in con los jugadores que se hayan agregado en el Ranking
-      if (destino === 'tab-torneo') {
-        renderizarTorneo();
-      }
-    });
+    tab.addEventListener('click', () => activarTab(tab.dataset.tab));
   });
 
-  // Recargar datos desde origen
   document.getElementById('btn-recargar-datos').addEventListener('click', async () => {
     if (
       hayCambiosSinGuardar() &&
@@ -1519,7 +2456,6 @@ function configurarEventosUI() {
     }
   });
 
-  // Metadatos del ranking
   ['rank-temporada', 'rank-fecha', 'rank-corte'].forEach((id) => {
     document.getElementById(id).addEventListener('input', () => {
       marcarRankingModificado(false);
@@ -1531,89 +2467,86 @@ function configurarEventosUI() {
     marcarRankingModificado(false);
   });
 
-  // Alta de nuevo jugador
   document.getElementById('form-nuevo-jugador').addEventListener('submit', (e) => {
     e.preventDefault();
-    const inputNombre = document.getElementById('nuevo-nombre');
-    const inputDeck = document.getElementById('nuevo-deck');
-    const inputPuntos = document.getElementById('nuevo-puntos');
-
-    const nombre = inputNombre.value.trim();
-    const deck = inputDeck.value.trim();
-    const puntos = Math.max(0, Number(inputPuntos.value) || 0);
-
-    if (!nombre) return;
-
-    if (estado.jugadores.some((j) => normalizarTexto(j.nombre) === normalizarTexto(nombre))) {
-      mostrarAlerta(`Ya existe un duelista llamado "${nombre}" en la tabla.`, 'error');
-      return;
-    }
-
-    estado.jugadores.push({
-      uid: `jug-${contadorUid++}`,
-      nombre,
-      deck,
-      puntos,
-      puntosBase: puntos,
-      posicionOriginal: estado.jugadores.length + 1,
-    });
-
-    ordenarJugadoresEnMemoria();
-    marcarRankingModificado(true);
-    renderizarSelectoresMatch();
-    renderizarTablaAdminRanking();
-
-    inputNombre.value = '';
-    inputDeck.value = '';
-    inputPuntos.value = '0';
-    mostrarAlerta(`Jugador "${nombre}" añadido al ranking. Recordá guardar los cambios.`, 'info');
+    agregarJugador(
+      document.getElementById('nuevo-nombre').value,
+      document.getElementById('nuevo-deck').value,
+      document.getElementById('nuevo-puntos').value
+    );
+    document.getElementById('nuevo-nombre').value = '';
+    document.getElementById('nuevo-deck').value = '';
+    document.getElementById('nuevo-puntos').value = '0';
   });
 
-  // Botones de resultado del cargador rápido del Ranking (2-0, 2-1, empate, 1-2, 0-2)
+  document.getElementById('form-nuevo-jugador-registro').addEventListener('submit', (e) => {
+    e.preventDefault();
+    agregarJugador(
+      document.getElementById('registro-nombre').value,
+      document.getElementById('registro-deck').value,
+      0
+    );
+    document.getElementById('registro-nombre').value = '';
+    document.getElementById('registro-deck').value = '';
+  });
+
   document.querySelectorAll('#tab-ranking .score-btn').forEach((boton) => {
-    boton.addEventListener('click', () => {
-      registrarResultadoMatch(boton.dataset.res);
-    });
+    boton.addEventListener('click', () => registrarResultadoMatch(boton.dataset.res));
   });
 
   document.getElementById('btn-deshacer-match').addEventListener('click', deshacerUltimoMatch);
 
-  // Buscador dentro de tabla admin
   document.getElementById('admin-buscar-jugador').addEventListener('input', (e) => {
     estado.filtroBusqueda = e.target.value;
     renderizarTablaAdminRanking();
   });
 
-  // Delegación de eventos en la tabla editable de jugadores
+  document.getElementById('admin-buscar-registro').addEventListener('input', (e) => {
+    estado.filtroRegistro = e.target.value;
+    renderizarJugadores();
+  });
+
+  document.getElementById('admin-buscar-historial').addEventListener('input', (e) => {
+    estado.filtroHistorial = e.target.value;
+    renderizarHistorial();
+  });
+
   const tbody = document.getElementById('admin-ranking-tbody');
 
   tbody.addEventListener('input', (e) => {
-    const fila = e.target.closest('tr[data-uid]');
+    const fila = e.target.closest('tr[data-jugador-id]');
     if (!fila) return;
-    const jugador = estado.jugadores.find((j) => j.uid === fila.dataset.uid);
+    const jugador = buscarJugadorRanking(fila.dataset.jugadorId);
     if (!jugador) return;
 
-    // Actualizar texto en memoria sin destruir el foco del input
     if (e.target.classList.contains('input-editar-nombre')) {
       jugador.nombre = e.target.value;
+      const registro = buscarJugadorRegistro(jugador.id);
+      if (registro) registro.nombre = e.target.value;
       marcarRankingModificado(false);
+      marcarJugadoresModificado();
     } else if (e.target.classList.contains('input-editar-deck')) {
       jugador.deck = e.target.value;
+      const registro = buscarJugadorRegistro(jugador.id);
+      if (registro) registro.deckActual = e.target.value;
       marcarRankingModificado(false);
+      marcarJugadoresModificado();
     }
   });
 
   tbody.addEventListener('change', (e) => {
-    const fila = e.target.closest('tr[data-uid]');
+    const fila = e.target.closest('tr[data-jugador-id]');
     if (!fila) return;
-    const jugador = estado.jugadores.find((j) => j.uid === fila.dataset.uid);
+    const jugador = buscarJugadorRanking(fila.dataset.jugadorId);
     if (!jugador) return;
 
     if (e.target.classList.contains('input-editar-nombre')) {
+      validarNombreJugador(jugador, e.target.value);
       renderizarSelectoresMatch();
+      renderizarJugadores();
     } else if (e.target.classList.contains('input-editar-puntos')) {
       jugador.puntos = Math.max(0, Number(e.target.value) || 0);
-      ordenarJugadoresEnMemoria();
+      ordenarRankingEnMemoria();
       marcarRankingModificado(true);
       renderizarSelectoresMatch();
       renderizarTablaAdminRanking();
@@ -1621,16 +2554,16 @@ function configurarEventosUI() {
   });
 
   tbody.addEventListener('click', (e) => {
-    const fila = e.target.closest('tr[data-uid]');
+    const fila = e.target.closest('tr[data-jugador-id]');
     if (!fila) return;
-    const jugador = estado.jugadores.find((j) => j.uid === fila.dataset.uid);
+    const jugador = buscarJugadorRanking(fila.dataset.jugadorId);
     if (!jugador) return;
 
     const btnPaso = e.target.closest('.pts-step-btn');
     if (btnPaso) {
       const delta = Number(btnPaso.dataset.delta) || 0;
       jugador.puntos = Math.max(0, jugador.puntos + delta);
-      ordenarJugadoresEnMemoria();
+      ordenarRankingEnMemoria();
       marcarRankingModificado(true);
       renderizarSelectoresMatch();
       renderizarTablaAdminRanking();
@@ -1638,23 +2571,70 @@ function configurarEventosUI() {
     }
 
     if (e.target.closest('.btn-eliminar-jugador')) {
-      if (window.confirm(`¿Eliminar a "${jugador.nombre}" del ranking?`)) {
-        estado.jugadores = estado.jugadores.filter((j) => j.uid !== jugador.uid);
-        marcarRankingModificado(true);
-        renderizarSelectoresMatch();
-        renderizarTablaAdminRanking();
-      }
+      eliminarJugador(jugador);
     }
   });
 
-  // Guardar Ranking en GitHub
+  const tbodyJugadores = document.getElementById('jugadores-tbody');
+
+  tbodyJugadores.addEventListener('input', (e) => {
+    const fila = e.target.closest('tr[data-jugador-id]');
+    if (!fila) return;
+    const jugador = buscarJugadorRegistro(fila.dataset.jugadorId);
+    if (!jugador) return;
+
+    if (e.target.classList.contains('input-registro-nombre')) {
+      jugador.nombre = e.target.value;
+      const ranking = buscarJugadorRanking(jugador.id);
+      if (ranking) ranking.nombre = e.target.value;
+      marcarJugadoresModificado();
+      marcarRankingModificado(false);
+    } else if (e.target.classList.contains('input-registro-deck')) {
+      jugador.deckActual = e.target.value;
+      const ranking = buscarJugadorRanking(jugador.id);
+      if (ranking) ranking.deck = e.target.value;
+      marcarJugadoresModificado();
+      marcarRankingModificado(false);
+    }
+  });
+
+  tbodyJugadores.addEventListener('change', (e) => {
+    const fila = e.target.closest('tr[data-jugador-id]');
+    if (!fila) return;
+    const jugador = buscarJugadorRegistro(fila.dataset.jugadorId);
+    if (!jugador) return;
+    if (e.target.classList.contains('input-registro-nombre')) {
+      validarNombreJugador(jugador, e.target.value);
+      renderizarTablaAdminRanking();
+      renderizarJugadores();
+    }
+    if (e.target.classList.contains('input-registro-deck')) {
+      renderizarJugadores();
+    }
+  });
+
+  tbodyJugadores.addEventListener('click', (e) => {
+    const fila = e.target.closest('tr[data-jugador-id]');
+    if (!fila) return;
+    if (e.target.closest('.btn-ver-historial')) {
+      renderizarHistorialJugador(fila.dataset.jugadorId);
+    }
+  });
+
+  document.getElementById('jugador-historial').addEventListener('click', (e) => {
+    if (e.target.closest('#btn-cerrar-historial-jugador')) {
+      document.getElementById('jugador-historial').classList.add('hidden');
+      estado.jugadorHistorialSeleccionado = '';
+    }
+  });
+
   document.getElementById('btn-guardar-ranking').addEventListener('click', async (e) => {
     const boton = e.currentTarget;
     try {
       boton.disabled = true;
       boton.textContent = 'Guardando en GitHub...';
       await guardarRankingEnGitHub();
-      mostrarAlerta('¡Ranking guardado en GitHub! En ~1 minuto se verá reflejado en la web pública.', 'success');
+      mostrarAlerta('¡Ranking y decks guardados en GitHub!', 'success');
     } catch (error) {
       mostrarAlerta(error.message, 'error');
     } finally {
@@ -1663,32 +2643,50 @@ function configurarEventosUI() {
     }
   });
 
-  // Formulario Crear / Editar Evento
+  document.getElementById('btn-guardar-jugadores').addEventListener('click', async (e) => {
+    const boton = e.currentTarget;
+    try {
+      boton.disabled = true;
+      boton.textContent = 'Guardando en GitHub...';
+      await guardarJugadoresEnGitHub();
+      mostrarAlerta('¡Jugadores y decks guardados en GitHub!', 'success');
+    } catch (error) {
+      mostrarAlerta(error.message, 'error');
+    } finally {
+      boton.disabled = false;
+      boton.textContent = 'Guardar Jugadores y Decks en GitHub';
+    }
+  });
+
   document.getElementById('form-evento').addEventListener('submit', (e) => {
     e.preventDefault();
-    const indiceEdicion = Number(document.getElementById('evento-indice-edicion').value);
+    const idEdicion = document.getElementById('evento-id-edicion').value;
     const titulo = document.getElementById('ev-titulo').value.trim();
+    const nuevaFecha = document.getElementById('ev-fecha').value;
+
+    if (!titulo || !nuevaFecha) {
+      mostrarAlerta('Completá el título y la fecha del evento.', 'error');
+      return;
+    }
 
     const nuevoObjeto = {
-      id:
-        indiceEdicion >= 0 && estado.eventos[indiceEdicion]
-          ? estado.eventos[indiceEdicion].id
-          : generarIdEvento(titulo),
+      id: idEdicion || generarIdEvento(titulo),
       titulo,
+      fechaISO: nuevaFecha,
+      horario: document.getElementById('ev-horario').value,
+      lugar: document.getElementById('ev-lugar').value.trim(),
       formato: document.getElementById('ev-formato').value,
       estado: document.getElementById('ev-estado').value.trim() || 'Coordinando día y hora',
-      fecha: document.getElementById('ev-fecha').value.trim(),
-      horario: document.getElementById('ev-horario').value.trim(),
-      lugar: document.getElementById('ev-lugar').value.trim(),
       detalle: document.getElementById('ev-detalle').value.trim(),
     };
 
-    if (indiceEdicion >= 0 && estado.eventos[indiceEdicion]) {
-      estado.eventos[indiceEdicion] = nuevoObjeto;
+    const indice = estado.eventos.findIndex((ev) => ev.id === idEdicion);
+    if (indice >= 0) {
+      estado.eventos[indice] = nuevoObjeto;
       mostrarAlerta(`Evento "${titulo}" actualizado. Recordá guardar en GitHub.`, 'info');
     } else {
       estado.eventos.push(nuevoObjeto);
-      mostrarAlerta(`Evento "${titulo}" añadido a la lista. Recordá guardar en GitHub.`, 'info');
+      mostrarAlerta(`Evento "${titulo}" añadido. Recordá guardar en GitHub.`, 'info');
     }
 
     limpiarFormularioEvento();
@@ -1698,26 +2696,36 @@ function configurarEventosUI() {
 
   document.getElementById('btn-cancelar-edicion').addEventListener('click', limpiarFormularioEvento);
 
-  // Acciones sobre la lista de eventos (Editar, Subir, Bajar, Eliminar)
   document.getElementById('admin-eventos-lista').addEventListener('click', (e) => {
     const item = e.target.closest('.admin-event-item');
     if (!item) return;
-    const idx = Number(item.dataset.index);
+    const id = item.dataset.eventoId;
+    const indice = estado.eventos.findIndex((ev) => ev.id === id);
+    if (indice < 0) return;
 
     if (e.target.closest('.btn-editar-ev')) {
-      cargarEventoEnFormulario(idx);
-    } else if (e.target.closest('.btn-subir-ev') && idx > 0) {
-      [estado.eventos[idx - 1], estado.eventos[idx]] = [estado.eventos[idx], estado.eventos[idx - 1]];
+      cargarEventoEnFormulario(id);
+    } else if (e.target.closest('.btn-subir-ev') && indice > 0) {
+      [estado.eventos[indice - 1], estado.eventos[indice]] = [
+        estado.eventos[indice],
+        estado.eventos[indice - 1],
+      ];
       actualizarEstadoCambios('eventos', true);
       renderizarListaAdminEventos();
-    } else if (e.target.closest('.btn-bajar-ev') && idx < estado.eventos.length - 1) {
-      [estado.eventos[idx + 1], estado.eventos[idx]] = [estado.eventos[idx], estado.eventos[idx + 1]];
+    } else if (
+      e.target.closest('.btn-bajar-ev') &&
+      indice < estado.eventos.length - 1
+    ) {
+      [estado.eventos[indice + 1], estado.eventos[indice]] = [
+        estado.eventos[indice],
+        estado.eventos[indice + 1],
+      ];
       actualizarEstadoCambios('eventos', true);
       renderizarListaAdminEventos();
     } else if (e.target.closest('.btn-borrar-ev')) {
-      const ev = estado.eventos[idx];
-      if (ev && window.confirm(`¿Eliminar el evento "${ev.titulo}"?`)) {
-        estado.eventos.splice(idx, 1);
+      const evento = estado.eventos[indice];
+      if (evento && window.confirm(`¿Eliminar el evento "${evento.titulo}"?`)) {
+        estado.eventos.splice(indice, 1);
         limpiarFormularioEvento();
         actualizarEstadoCambios('eventos', true);
         renderizarListaAdminEventos();
@@ -1725,21 +2733,19 @@ function configurarEventosUI() {
     }
   });
 
-  // Guardar Eventos en GitHub
   document.getElementById('btn-guardar-eventos').addEventListener('click', async (e) => {
     const boton = e.currentTarget;
     try {
       boton.disabled = true;
       boton.textContent = 'Guardando en GitHub...';
-      const objeto = construirJSONEventos();
       estado.shaEventos = await guardarArchivoEnGitHub(
         'data/eventos.json',
-        objeto,
+        construirJSONEventos(),
         estado.shaEventos,
         'chore(eventos): actualizar calendario de próximos eventos'
       );
       actualizarEstadoCambios('eventos', false);
-      mostrarAlerta('¡Eventos guardados en GitHub! En ~1 minuto se verán en la web pública.', 'success');
+      mostrarAlerta('¡Eventos guardados en GitHub!', 'success');
     } catch (error) {
       mostrarAlerta(error.message, 'error');
     } finally {
@@ -1748,14 +2754,21 @@ function configurarEventosUI() {
     }
   });
 
-  // ----- Torneo / Rondas Suizas -----
-  document.getElementById('checkin-lista').addEventListener('change', actualizarContadorCheckin);
+  // ----- Torneo -----
+  document.getElementById('checkin-lista').addEventListener('change', () => {
+    actualizarContadorCheckin();
+    actualizarAvisosCheckin();
+  });
+  document.getElementById('checkin-lista').addEventListener('input', (e) => {
+    if (e.target.classList.contains('checkin-deck-input')) actualizarAvisosCheckin();
+  });
 
   document.getElementById('btn-checkin-todos').addEventListener('click', () => {
     document.querySelectorAll('#checkin-lista input[type="checkbox"]').forEach((cb) => {
       cb.checked = true;
     });
     actualizarContadorCheckin();
+    actualizarAvisosCheckin();
   });
 
   document.getElementById('btn-checkin-ninguno').addEventListener('click', () => {
@@ -1763,6 +2776,7 @@ function configurarEventosUI() {
       cb.checked = false;
     });
     actualizarContadorCheckin();
+    actualizarAvisosCheckin();
   });
 
   document.getElementById('btn-iniciar-torneo').addEventListener('click', () => {
@@ -1777,19 +2791,141 @@ function configurarEventosUI() {
 
   document.getElementById('btn-generar-ronda').addEventListener('click', generarSiguienteRonda);
   document.getElementById('btn-finalizar-torneo').addEventListener('click', finalizarTorneo);
+  document.getElementById('btn-guardar-torneo').addEventListener('click', () => guardarTorneoActivo(false));
 
-  // Delegación: botones de resultado de cada mesa (se regeneran en cada render)
   document.getElementById('torneo-mesas').addEventListener('click', (e) => {
     const boton = e.target.closest('.score-btn[data-mesa]');
     if (!boton) return;
     registrarResultadoTorneo(Number(boton.dataset.mesa), boton.dataset.res);
   });
 
-  // Advertencia al cerrar pestaña con cambios sin guardar
+  document.getElementById('admin-historial-lista').addEventListener('click', async (e) => {
+    const tarjeta = e.target.closest('.admin-history-card');
+    if (!tarjeta) return;
+    const id = tarjeta.dataset.historialId;
+
+    if (e.target.closest('.btn-ver-historial-torneo')) {
+      renderizarDetalleHistorial(id);
+    } else if (e.target.closest('.btn-descargar-historial')) {
+      const registro = await cargarRegistroHistorico(id);
+      if (registro) descargarJSON(registro, `${id}.json`);
+    }
+  });
+
+  document.getElementById('admin-historial-detalle').addEventListener('click', (e) => {
+    if (e.target.closest('#btn-cerrar-detalle-historial')) {
+      document.getElementById('admin-historial-detalle').classList.add('hidden');
+    }
+  });
+
   window.addEventListener('beforeunload', (e) => {
     if (hayCambiosSinGuardar()) {
       e.preventDefault();
       e.returnValue = '';
     }
   });
+}
+
+/* ================= ALTA / EDICIÓN / BAJA DE JUGADORES ================= */
+
+function agregarJugador(nombreCrudo, deckCrudo, puntosCrudo) {
+  const nombre = String(nombreCrudo || '').trim();
+  const deck = String(deckCrudo || '').trim() || 'Sin especificar';
+  const puntos = Math.max(0, Number(puntosCrudo) || 0);
+
+  if (!nombre) {
+    mostrarAlerta('Ingresá el nombre del jugador.', 'error');
+    return;
+  }
+
+  const duplicado =
+    buscarJugadorRegistroPorNombre(nombre) ||
+    estado.ranking.find((j) => normalizarTexto(j.nombre) === normalizarTexto(nombre));
+  if (duplicado) {
+    mostrarAlerta(`Ya existe un duelista llamado "${nombre}".`, 'error');
+    return;
+  }
+
+  const id = idUnicoJugador(nombre);
+  estado.jugadores.push({
+    id,
+    nombre,
+    deckActual: deck,
+    activo: true,
+    creadoEn: LigaCore.obtenerFechaHoyISO(),
+  });
+  estado.ranking.push({
+    id,
+    nombre,
+    deck,
+    puntos,
+    puntosBase: puntos,
+    posicion: estado.ranking.length + 1,
+  });
+
+  ordenarRankingEnMemoria();
+  marcarRankingModificado(true);
+  marcarJugadoresModificado();
+  renderizarSelectoresMatch();
+  renderizarTablaAdminRanking();
+  renderizarJugadores();
+  poblarDatalistDecks();
+  mostrarAlerta(`Jugador "${nombre}" añadido. Recordá guardar los cambios.`, 'info');
+}
+
+function validarNombreJugador(jugador, nombreNuevo) {
+  const nombre = String(nombreNuevo || '').trim();
+  if (!nombre) {
+    mostrarAlerta('El nombre no puede quedar vacío.', 'error');
+    return false;
+  }
+  const duplicado = estado.jugadores.find(
+    (j) => j.id !== jugador.id && normalizarTexto(j.nombre) === normalizarTexto(nombre)
+  );
+  if (duplicado) {
+    mostrarAlerta(`Ya existe otro jugador llamado "${nombre}".`, 'error');
+    return false;
+  }
+  return true;
+}
+
+function eliminarJugador(jugador) {
+  if (estado.torneo.torneoActivo) {
+    const participa = estado.torneo.participantes.some((p) => p.jugadorId === jugador.id);
+    if (participa) {
+      mostrarAlerta(
+        'No podés quitar a un jugador que está participando del torneo activo.',
+        'error'
+      );
+      return;
+    }
+  }
+
+  if (!window.confirm(`¿Quitar a "${jugador.nombre}" del ranking?`)) return;
+
+  const tieneHistorial = estado.historialIndex.torneos.some((t) =>
+    (t.participantes || []).some((p) => p.jugadorId === jugador.id)
+  );
+
+  estado.ranking = estado.ranking.filter((j) => j.id !== jugador.id);
+  const registro = buscarJugadorRegistro(jugador.id);
+  if (registro) {
+    if (tieneHistorial) {
+      registro.activo = false;
+    } else {
+      estado.jugadores = estado.jugadores.filter((j) => j.id !== jugador.id);
+    }
+  }
+
+  marcarRankingModificado(true);
+  marcarJugadoresModificado();
+  renderizarSelectoresMatch();
+  renderizarTablaAdminRanking();
+  renderizarJugadores();
+  mostrarAlerta(
+    tieneHistorial
+      ? `"${jugador.nombre}" fue quitado del ranking pero se conserva en el historial como inactivo.`
+      : `"${jugador.nombre}" fue quitado del ranking.`,
+    'info'
+  );
 }

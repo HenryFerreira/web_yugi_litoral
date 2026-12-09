@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T19:59:11.048Z",
+  "guardadoEn": "2026-12-09T19:59:49.347Z",
   "rondaActual": 3,
   "maxRondas": 4,
   "participantes": [
@@ -13,9 +13,9 @@
       "jugadorId": "jug-bautista",
       "nombre": "Bautista",
       "deck": "Mimighoul",
-      "puntos": 2,
+      "puntos": 3,
       "victorias": 0,
-      "derrotas": 2
+      "derrotas": 3
     },
     {
       "jugadorId": "jug-dariel",
@@ -37,8 +37,8 @@
       "jugadorId": "jug-fede",
       "nombre": "Fede",
       "deck": "Fairy Tail Charmer",
-      "puntos": 1,
-      "victorias": 0,
+      "puntos": 3,
+      "victorias": 1,
       "derrotas": 2
     },
     {
@@ -192,7 +192,7 @@
           "mesa": 5,
           "j1Id": "jug-bautista",
           "j2Id": "jug-fede",
-          "resultado": null
+          "resultado": "1-2"
         }
       ]
     }

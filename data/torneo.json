@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T20:00:08.085Z",
+  "guardadoEn": "2026-12-09T20:00:50.587Z",
   "rondaActual": 4,
   "maxRondas": 4,
   "participantes": [
@@ -13,16 +13,16 @@
       "jugadorId": "jug-bautista",
       "nombre": "Bautista",
       "deck": "Mimighoul",
-      "puntos": 3,
+      "puntos": 4,
       "victorias": 0,
-      "derrotas": 3
+      "derrotas": 4
     },
     {
       "jugadorId": "jug-dariel",
       "nombre": "Dáriel",
       "deck": "Raidraptors",
-      "puntos": 3,
-      "victorias": 1,
+      "puntos": 5,
+      "victorias": 2,
       "derrotas": 2
     },
     {
@@ -227,7 +227,7 @@
           "mesa": 5,
           "j1Id": "jug-bautista",
           "j2Id": "jug-dariel",
-          "resultado": null
+          "resultado": "1-2"
         }
       ]
     }

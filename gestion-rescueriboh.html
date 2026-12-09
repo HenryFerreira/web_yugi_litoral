@@ -99,7 +99,7 @@
 
           <label class="checkbox-label">
             <input type="checkbox" id="check-recordar" />
-            <span>Recordar datos en este navegador (no tildar en PCs compartidas)</span>
+            <span>Recordar repositorio y rama en este navegador. El token nunca se guarda en disco.</span>
           </label>
 
           <div class="login-actions">
@@ -154,6 +154,24 @@
             aria-selected="false"
           >
             ⚔️ Torneo / Suizas
+          </button>
+          <button
+            type="button"
+            class="admin-tab"
+            data-tab="tab-jugadores"
+            role="tab"
+            aria-selected="false"
+          >
+            🧩 Jugadores y Decks
+          </button>
+          <button
+            type="button"
+            class="admin-tab"
+            data-tab="tab-historial"
+            role="tab"
+            aria-selected="false"
+          >
+            📚 Historial
           </button>
         </div>
 
@@ -337,7 +355,7 @@
           <div class="admin-card">
             <h3 id="titulo-form-evento" class="admin-card-title">Crear Nuevo Evento</h3>
             <form id="form-evento" class="admin-form">
-              <input type="hidden" id="evento-indice-edicion" value="-1" />
+              <input type="hidden" id="evento-id-edicion" value="" />
 
               <div class="form-field">
                 <label for="ev-titulo">Título del Torneo / Reunión</label>
@@ -373,22 +391,12 @@
               <div class="form-row-2">
                 <div class="form-field">
                   <label for="ev-fecha">Fecha</label>
-                  <input
-                    type="text"
-                    id="ev-fecha"
-                    placeholder="Ej: Domingo 14 de Febrero (Acordado en RescueRiboh)"
-                    required
-                  />
+                  <input type="date" id="ev-fecha" required />
                 </div>
 
                 <div class="form-field">
                   <label for="ev-horario">Horario</label>
-                  <input
-                    type="text"
-                    id="ev-horario"
-                    placeholder="Ej: 15:00 hs (Consensuado en comunidad)"
-                    required
-                  />
+                  <input type="time" id="ev-horario" required />
                 </div>
               </div>
 
@@ -442,6 +450,13 @@
             <span id="estado-cambios-torneo" class="dirty-indicator">Sin cambios pendientes</span>
           </div>
           <div class="save-bar-buttons">
+            <label class="checkbox-label inline-check">
+              <input type="checkbox" id="check-actualizar-decks" checked />
+              <span>Actualizar decks actuales al cerrar</span>
+            </label>
+            <button type="button" id="btn-guardar-torneo" class="btn-secondary">
+              Guardar Torneo
+            </button>
             <button type="button" id="btn-finalizar-torneo" class="btn-outline-danger">
               Cerrar Torneo y Transferir Puntos
             </button>
@@ -456,10 +471,22 @@
           </p>
 
           <div class="admin-form">
-            <div class="form-field">
-              <label for="torneo-titulo">Nombre del Torneo</label>
-              <input type="text" id="torneo-titulo" placeholder="Ej: Fecha Mensual de Diciembre — Liga Paysandú" />
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="torneo-titulo">Nombre del Torneo</label>
+                <input type="text" id="torneo-titulo" placeholder="Ej: Fecha Mensual de Diciembre — Liga Paysandú" />
+              </div>
+              <div class="form-field">
+                <label for="torneo-fecha">Fecha del Torneo</label>
+                <input type="date" id="torneo-fecha" />
+              </div>
             </div>
+
+            <p class="card-helper">
+              Revisá el deck que usará cada duelista en esta fecha. Si alguien entró al TOP 3 de su última
+              participación, el sistema te avisará si intenta repetir el mismo deck.
+            </p>
+            <datalist id="decks-disponibles"></datalist>
 
             <div class="checkin-toolbar">
               <span id="checkin-contador" class="dirty-indicator">0 seleccionados</span>
@@ -527,10 +554,117 @@
           </div>
         </div>
       </div>
+
+      <!-- ================= PESTAÑA 4: JUGADORES Y DECKS ================= -->
+      <div id="tab-jugadores" class="tab-panel hidden">
+        <div class="save-bar">
+          <div class="save-bar-info">
+            <span class="save-bar-title">Archivos: <code>data/jugadores.json</code> + <code>data/ranking.json</code></span>
+            <span id="estado-cambios-jugadores" class="dirty-indicator">Sin cambios pendientes</span>
+          </div>
+          <div class="save-bar-buttons">
+            <button type="button" id="btn-guardar-jugadores" class="btn-gold-primary">
+              Guardar Jugadores y Decks en GitHub
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-grid-2">
+          <div class="admin-card">
+            <h3 class="admin-card-title">Registrar Nuevo Jugador</h3>
+            <form id="form-nuevo-jugador-registro" class="admin-form">
+              <div class="form-field">
+                <label for="registro-nombre">Nombre y Apellido / Nick</label>
+                <input type="text" id="registro-nombre" placeholder="Ej: Martín Ojeda" required />
+              </div>
+              <div class="form-field">
+                <label for="registro-deck">Deck Actual</label>
+                <input type="text" id="registro-deck" list="decks-disponibles" placeholder="Ej: Blue-Eyes Primite" required />
+              </div>
+              <button type="submit" class="btn-secondary full-width">
+                + Agregar al Registro
+              </button>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <h3 class="admin-card-title">Control de Rotación de Decks</h3>
+            <p class="card-helper">
+              El registro guarda el deck actual de cada jugador. Al cerrar un torneo se actualiza con el
+              deck usado en esa fecha.
+            </p>
+            <p id="registro-resumen" class="card-helper"></p>
+            <p class="card-helper">
+              La regla <strong>TOP 3 no repite deck</strong> se valida en el check-in contra la última
+              participación del jugador. El historial de decks se calcula desde los torneos cerrados.
+            </p>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <div class="table-card-header">
+            <div>
+              <h3 class="admin-card-title">Jugadores Registrados (<span id="total-jugadores-registro">0</span>)</h3>
+              <p class="card-helper">
+                Editá nombre o deck actual. Los cambios se guardan junto con el ranking para mantener
+                sincronizado el deck que se muestra en la web pública.
+              </p>
+            </div>
+            <input
+              type="search"
+              id="admin-buscar-registro"
+              class="search-input admin-search"
+              placeholder="Filtrar jugador o deck..."
+            />
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table admin-table-editable">
+              <thead>
+                <tr>
+                  <th>Jugador</th>
+                  <th>Deck Actual</th>
+                  <th>Última Participación</th>
+                  <th>Restricción TOP 3</th>
+                  <th>Historial</th>
+                </tr>
+              </thead>
+              <tbody id="jugadores-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="jugador-historial" class="deck-history-panel hidden"></div>
+        </div>
+      </div>
+
+      <!-- ================= PESTAÑA 5: HISTORIAL DE TORNEOS ================= -->
+      <div id="tab-historial" class="tab-panel hidden">
+        <div class="admin-card">
+          <div class="table-card-header">
+            <div>
+              <h3 class="admin-card-title">Historial de Torneos (<span id="total-historial">0</span>)</h3>
+              <p class="card-helper">
+                Cada torneo cerrado queda registrado con participantes, decks, rondas, posiciones y TOP 3.
+                El detalle se puede consultar o descargar desde acá.
+              </p>
+            </div>
+            <input
+              type="search"
+              id="admin-buscar-historial"
+              class="search-input admin-search"
+              placeholder="Filtrar por fecha, jugador o deck..."
+            />
+          </div>
+
+          <div id="admin-historial-lista" class="admin-history-list"></div>
+          <div id="admin-historial-detalle" class="admin-history-detail hidden"></div>
+        </div>
+      </div>
     </section>
   </main>
 
   <script src="./js/config.js"></script>
+  <script src="./js/core.js"></script>
   <script src="./js/admin.js"></script>
 </body>
 </html>

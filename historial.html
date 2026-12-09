@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Historial completo de torneos de la Liga Yu-Gi-Oh! Paysandú — Comunidad RescueRiboh. Participantes, decks, rondas, resultados y posiciones de cada fecha."
+  />
+  <title>Historial de Torneos | Liga Yu-Gi-Oh! Paysandú</title>
+  <link rel="icon" type="image/jpeg" href="./img/logo-rescueriboh.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- ================= CABECERA (HEADER) ================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./index.html" class="brand" aria-label="Volver al inicio de la Liga Yu-Gi-Oh! Paysandú">
+        <div class="brand-logo">
+          <img
+            src="./img/logo-rescueriboh.jpg"
+            alt="Logo Comunidad RescueRiboh"
+            class="brand-logo-img"
+            width="52"
+            height="52"
+          />
+        </div>
+        <div class="brand-text">
+          <span id="config-comunidad-kicker" class="brand-kicker">Comunidad RescueRiboh • Paysandú</span>
+          <span id="config-liga-titulo" class="brand-title">Liga Yu-Gi-Oh! Paysandú</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="./index.html#galeria" class="nav-link">Inicio</a>
+        <a href="./index.html#bases" class="nav-link">Bases</a>
+        <a href="./index.html#eventos" class="nav-link">Próximas Fechas</a>
+        <a href="./index.html#ranking" class="nav-link">Ranking</a>
+        <a href="./historial.html" class="nav-link active" aria-current="page">Historial</a>
+        <a href="./index.html#contacto" id="config-nav-cta" class="nav-link nav-cta">Comunidad RescueRiboh</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= CONTENIDO PRINCIPAL ================= -->
+  <main class="container history-page-main">
+    <section class="history-hero" aria-labelledby="titulo-historial">
+      <div>
+        <span class="section-eyebrow">Memoria de la Liga</span>
+        <h1 id="titulo-historial" class="section-title">Historial de Torneos</h1>
+        <p>
+          Cada fecha cerrada queda registrada con sus participantes, decks, resultados por ronda y
+          posiciones finales. El historial es público, permanente y sirve para controlar la regla
+          <strong>TOP 3 no repite deck</strong>.
+        </p>
+      </div>
+      <a href="./index.html#ranking" class="section-pill history-link">Ver ranking actual</a>
+    </section>
+
+    <div class="history-kpis" aria-live="polite">
+      <div class="history-kpi">
+        <strong id="kpi-torneos">—</strong>
+        <span>Torneos jugados</span>
+      </div>
+      <div class="history-kpi">
+        <strong id="kpi-jugadores">—</strong>
+        <span>Duelistas registrados</span>
+      </div>
+      <div class="history-kpi">
+        <strong id="kpi-rondas">—</strong>
+        <span>Rondas totales</span>
+      </div>
+    </div>
+
+    <div class="history-toolbar">
+      <input
+        type="search"
+        id="historial-buscador"
+        class="search-input"
+        placeholder="Buscar por torneo, jugador o deck..."
+        aria-label="Buscar en el historial"
+      />
+      <button type="button" id="historial-expandir" class="btn-ghost-sm">Expandir todos</button>
+      <button type="button" id="historial-contraer" class="btn-ghost-sm">Contraer todos</button>
+    </div>
+
+    <div id="historial-lista" class="history-list" aria-live="polite">
+      <div class="loading-state">Cargando historial de torneos...</div>
+    </div>
+  </main>
+
+  <!-- ================= PIE DE PÁGINA (FOOTER) ================= -->
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <p id="config-copyright">© 2026 Liga Yu-Gi-Oh! Paysandú • Comunidad RescueRiboh.</p>
+        <p class="footer-tech-note">Paysandú, Uruguay • Juego Competitivo TCG</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Configuración global sincrónica -->
+  <script src="./js/config.js"></script>
+  <!-- Lógica de dominio compartida -->
+  <script src="./js/core.js"></script>
+  <!-- Lógica del historial público -->
+  <script src="./js/historial.js"></script>
+</body>
+</html>

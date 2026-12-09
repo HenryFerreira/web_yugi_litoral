@@ -1,9 +1,11 @@
 /**
- * Liga Yu-Gi-Oh! Paysandú (Comunidad RescueRiboh) — Lógica Principal (Vanilla JS)
+ * Liga Yu-Gi-Oh! Paysandú (Comunidad RescueRiboh) — Lógica principal (Vanilla JS)
  * - Inicializa el carrusel responsivo con Swiper.js
- * - Carga e inyecta dinámicamente data/eventos.json y data/ranking.json
+ * - Carga e inyecta dinámicamente data/eventos.json, data/ranking.json y el historial
  * - Incluye filtros de encuentros y buscador de jugadores/decks sin tildes
  */
+
+const LigaCore = window.LigaCore;
 
 document.addEventListener('DOMContentLoaded', () => {
   aplicarConfiguracion();
@@ -11,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   inicializarCarrusel();
   cargarEventos();
   cargarRanking();
+  cargarResumenHistorial();
 });
 
 function ajustarBasesCompactasMovil() {
@@ -81,39 +84,14 @@ function aplicarConfiguracion() {
 
 /* ================= UTILIDADES ================= */
 
-/**
- * Escapa caracteres especiales HTML para inyectar texto de forma segura.
- * @param {string | number} valor
- * @returns {string}
- */
 function escaparHTML(valor) {
-  return String(valor ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+  return LigaCore.escaparHTML(valor);
 }
 
-/**
- * Normaliza texto a minúsculas y sin tildes para búsquedas flexibles en español.
- * @param {string} texto
- * @returns {string}
- */
 function normalizarTexto(texto) {
-  return String(texto ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
+  return LigaCore.normalizarTexto(texto);
 }
 
-/**
- * Genera un mensaje claro cuando falla la lectura de un archivo JSON.
- * @param {Error} error
- * @param {string} rutaArchivo
- * @returns {string}
- */
 function obtenerMensajeError(error, rutaArchivo) {
   if (window.location.protocol === 'file:') {
     return `No se pudo leer ${rutaArchivo} abriendo el HTML directamente (file://). Usá GitHub Pages o un servidor local (ej. Live Server en VS Code o "python -m http.server").`;
@@ -122,6 +100,12 @@ function obtenerMensajeError(error, rutaArchivo) {
     return `Error de formato en ${rutaArchivo}. Revisá que no falte ni sobre ninguna coma o comilla en el archivo JSON.`;
   }
   return `No se pudo cargar ${rutaArchivo} en este momento. Intentá recargar la página.`;
+}
+
+async function obtenerJSON(ruta) {
+  const respuesta = await fetch(ruta, { cache: 'no-cache' });
+  if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+  return respuesta.json();
 }
 
 /* ================= 1. CARRUSEL (SWIPER.JS) ================= */
@@ -178,21 +162,25 @@ async function cargarEventos() {
   if (!contenedor) return;
 
   try {
-    const respuesta = await fetch('./data/eventos.json', { cache: 'no-cache' });
-    if (!respuesta.ok) {
-      throw new Error(`HTTP ${respuesta.status}`);
-    }
-
-    const datos = await respuesta.json();
-    const listaEventos = Array.isArray(datos) ? datos : (datos.eventos || []);
+    const datos = await obtenerJSON('./data/eventos.json');
+    const listaEventos = (Array.isArray(datos) ? datos : datos.eventos || [])
+      .map((evento) => ({
+        ...evento,
+        fechaISO: evento.fechaISO || '',
+        fechaLegible: LigaCore.formatearFechaISO(evento.fechaISO) || evento.fecha || '',
+      }))
+      .sort((a, b) => String(a.fechaISO).localeCompare(String(b.fechaISO)));
 
     renderizarEventos(listaEventos, contenedor, false);
 
-    // Activar filtrado interactivo por tipo de encuentro
     botonesFiltro.forEach((boton) => {
       boton.addEventListener('click', () => {
-        botonesFiltro.forEach((b) => b.classList.remove('active'));
+        botonesFiltro.forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
         boton.classList.add('active');
+        boton.setAttribute('aria-pressed', 'true');
 
         const formatoSeleccionado = boton.dataset.formato || 'todos';
         if (formatoSeleccionado === 'todos') {
@@ -207,7 +195,9 @@ async function cargarEventos() {
     });
   } catch (error) {
     console.error('Error al cargar eventos.json:', error);
-    contenedor.innerHTML = `<div class="error-state">${escaparHTML(obtenerMensajeError(error, 'data/eventos.json'))}</div>`;
+    contenedor.innerHTML = `<div class="error-state">${escaparHTML(
+      obtenerMensajeError(error, 'data/eventos.json')
+    )}</div>`;
   }
 }
 
@@ -216,7 +206,7 @@ function obtenerClaseFormato(formato) {
   if (texto.includes('liga') || texto.includes('avanzado') || texto.includes('oficial')) {
     return 'format-avanzado';
   }
-  if (texto.includes('reunion') || texto.includes('time wizard')) {
+  if (texto.includes('reunion')) {
     return 'format-time-wizard';
   }
   return 'format-default';
@@ -257,21 +247,21 @@ function renderizarEventos(eventos, contenedor, esFiltroActivo) {
                   <line x1="8" y1="2" x2="8" y2="6"></line>
                   <line x1="3" y1="10" x2="21" y2="10"></line>
                 </svg>
-                <span><strong>Fecha:</strong> ${escaparHTML(evento.fecha)}</span>
+                <span><strong>Fecha:</strong> ${escaparHTML(evento.fechaLegible || 'A confirmar')}</span>
               </li>
               <li>
                 <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <circle cx="12" cy="12" r="10"></circle>
                   <polyline points="12 6 12 12 16 14"></polyline>
                 </svg>
-                <span><strong>Horario:</strong> ${escaparHTML(evento.horario)}</span>
+                <span><strong>Horario:</strong> ${escaparHTML(evento.horario || 'A confirmar')}</span>
               </li>
               <li>
                 <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                   <circle cx="12" cy="10" r="3"></circle>
                 </svg>
-                <span><strong>Lugar:</strong> ${escaparHTML(evento.lugar)}</span>
+                <span><strong>Lugar:</strong> ${escaparHTML(evento.lugar || 'A confirmar')}</span>
               </li>
             </ul>
           </div>
@@ -294,18 +284,17 @@ async function cargarRanking() {
   if (!tbody) return;
 
   try {
-    const respuesta = await fetch('./data/ranking.json', { cache: 'no-cache' });
-    if (!respuesta.ok) {
-      throw new Error(`HTTP ${respuesta.status}`);
-    }
-
-    const datos = await respuesta.json();
-    const jugadoresCrudos = Array.isArray(datos) ? datos : (datos.jugadores || []);
+    const datos = await obtenerJSON('./data/ranking.json');
+    const jugadoresCrudos = Array.isArray(datos) ? datos : datos.jugadores || [];
     const corteTop = Number(datos.corteTop) || 3;
 
     if (!Array.isArray(datos)) {
-      if (datos.temporada && etiquetaTemporada) {
-        etiquetaTemporada.textContent = datos.temporada;
+      const temporadaConfigurada =
+        typeof APP_CONFIG !== 'undefined' && APP_CONFIG.temporadaActual;
+      if (etiquetaTemporada) {
+        etiquetaTemporada.textContent = temporadaConfigurada
+          ? `Temporada ${temporadaConfigurada}`
+          : datos.temporada || 'Temporada Activa';
       }
       if (datos.ultimaActualizacion && etiquetaActualizacion) {
         const esFecha = /^\d/.test(datos.ultimaActualizacion);
@@ -318,7 +307,6 @@ async function cargarRanking() {
       }
     }
 
-    // Ordenar automáticamente por puntos descendentes (desempatando por posición declarada)
     const jugadoresOrdenados = [...jugadoresCrudos]
       .sort((a, b) => {
         const difPuntos = (Number(b.puntos) || 0) - (Number(a.puntos) || 0);
@@ -332,7 +320,6 @@ async function cargarRanking() {
 
     renderizarTablaRanking(jugadoresOrdenados, tbody, corteTop, false);
 
-    // Buscador instantáneo por nombre de duelista o deck
     if (inputBuscador) {
       inputBuscador.addEventListener('input', (e) => {
         const termino = normalizarTexto(e.target.value);
@@ -385,7 +372,7 @@ function renderizarTablaRanking(jugadores, tbody, corteTop, esBusquedaActiva) {
       const claseCorte = !esBusquedaActiva && pos === corteTop ? 'cutoff-row' : '';
 
       return `
-        <tr class="${claseFilaPodio} ${claseCorte}">
+        <tr class="${claseFilaPodio} ${claseCorte}" data-jugador-id="${escaparHTML(jugador.id || '')}">
           <td class="cell-pos">
             <span class="pos-badge ${clasePodio}">${pos}</span>
           </td>
@@ -393,7 +380,7 @@ function renderizarTablaRanking(jugadores, tbody, corteTop, esBusquedaActiva) {
             <span class="player-name">${escaparHTML(jugador.nombre)}</span>
           </td>
           <td>
-            <span class="deck-pill">${escaparHTML(jugador.deck)}</span>
+            <span class="deck-pill">${escaparHTML(jugador.deck || 'Sin especificar')}</span>
           </td>
           <td class="cell-pts">
             <span class="pts-value">${escaparHTML(jugador.puntos)}</span>
@@ -402,4 +389,61 @@ function renderizarTablaRanking(jugadores, tbody, corteTop, esBusquedaActiva) {
       `;
     })
     .join('');
+}
+
+/* ================= 4. RESUMEN DEL HISTORIAL (data/torneos/index.json) ================= */
+
+async function cargarResumenHistorial() {
+  const contenedor = document.getElementById('historial-preview');
+  if (!contenedor) return;
+
+  try {
+    const datos = await obtenerJSON('./data/torneos/index.json');
+    const torneos = (Array.isArray(datos) ? datos : datos.torneos || [])
+      .slice()
+      .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
+      .slice(0, 3);
+
+    if (!torneos.length) {
+      contenedor.innerHTML =
+        '<div class="empty-state">Todavía no hay torneos cerrados. El historial comenzará con la próxima fecha.</div>';
+      return;
+    }
+
+    contenedor.innerHTML = torneos
+      .map((torneo) => {
+        const top3 = (torneo.top3 || [])
+          .map((id) => (torneo.participantes || []).find((p) => p.jugadorId === id))
+          .filter(Boolean)
+          .map(
+            (p) => `
+              <li class="history-top-item">
+                <span class="history-top-name">${escaparHTML(p.nombre)}</span>
+                <span class="deck-pill">${escaparHTML(p.deck || 'Sin deck')}</span>
+              </li>
+            `
+          )
+          .join('');
+
+        const ganador = (torneo.participantes || []).find((p) => p.posicion === 1);
+
+        return `
+          <article class="history-preview-card">
+            <span class="section-eyebrow">${escaparHTML(LigaCore.formatearFechaISO(torneo.fecha))}</span>
+            <h3 class="history-preview-title">${escaparHTML(torneo.titulo)}</h3>
+            <p class="history-preview-meta">
+              ${torneo.participantesCount || (torneo.participantes || []).length || 0} duelistas • ${torneo.rondas || 0} rondas
+              ${ganador ? ` • Campeón: <strong>${escaparHTML(ganador.nombre)}</strong>` : ''}
+            </p>
+            <ul class="history-top-list">${top3}</ul>
+          </article>
+        `;
+      })
+      .join('');
+  } catch (error) {
+    console.error('Error al cargar el historial:', error);
+    contenedor.innerHTML = `<div class="error-state">${escaparHTML(
+      obtenerMensajeError(error, 'data/torneos/index.json')
+    )}</div>`;
+  }
 }

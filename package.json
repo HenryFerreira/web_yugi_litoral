@@ -1,0 +1,15 @@
+{
+  "name": "web-yugi-litoral",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Sitio estático y panel de administración de la Liga Yu-Gi-Oh! Paysandú — Comunidad RescueRiboh.",
+  "scripts": {
+    "test": "node --test tests/core.test.mjs",
+    "validate": "node scripts/validate-data.mjs",
+    "check": "npm run test && npm run validate",
+    "migrate": "node scripts/migrate-v2.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

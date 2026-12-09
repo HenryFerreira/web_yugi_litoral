@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T20:00:56.261Z",
+  "guardadoEn": "2026-12-09T20:00:59.811Z",
   "rondaActual": 4,
   "maxRondas": 4,
   "participantes": [
@@ -45,8 +45,8 @@
       "jugadorId": "jug-fernando",
       "nombre": "Fernando",
       "deck": "Branded",
-      "puntos": 4,
-      "victorias": 2,
+      "puntos": 6,
+      "victorias": 3,
       "derrotas": 1
     },
     {
@@ -69,9 +69,9 @@
       "jugadorId": "jug-mauro",
       "nombre": "Mauro",
       "deck": "Labrynth",
-      "puntos": 3,
+      "puntos": 4,
       "victorias": 1,
-      "derrotas": 2
+      "derrotas": 3
     },
     {
       "jugadorId": "jug-maxi",
@@ -215,7 +215,7 @@
           "mesa": 3,
           "j1Id": "jug-fernando",
           "j2Id": "jug-mauro",
-          "resultado": null
+          "resultado": "2-1"
         },
         {
           "mesa": 4,

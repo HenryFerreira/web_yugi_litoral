@@ -1,4 +1,91 @@
 {
   "version": 2,
-  "torneos": []
+  "torneos": [
+    {
+      "id": "2026-12-09-fecha-del-miercoles-9-de-diciembre-de-2026",
+      "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
+      "fecha": "2026-12-09",
+      "cerradoEn": "2026-12-09T20:01:36.252Z",
+      "rondas": 4,
+      "participantesCount": 10,
+      "top3": [
+        "jug-frank",
+        "jug-maxi",
+        "jug-fernando"
+      ],
+      "participantes": [
+        {
+          "jugadorId": "jug-frank",
+          "nombre": "Frank",
+          "deck": "Sky Striker",
+          "puntos": 8,
+          "posicion": 1
+        },
+        {
+          "jugadorId": "jug-maxi",
+          "nombre": "Maxi",
+          "deck": "DoomZ",
+          "puntos": 7,
+          "posicion": 2
+        },
+        {
+          "jugadorId": "jug-fernando",
+          "nombre": "Fernando",
+          "deck": "Branded",
+          "puntos": 6,
+          "posicion": 3
+        },
+        {
+          "jugadorId": "jug-eduardo",
+          "nombre": "Eduardo",
+          "deck": "Mitsurugi",
+          "puntos": 6,
+          "posicion": 4
+        },
+        {
+          "jugadorId": "jug-henry",
+          "nombre": "Henry",
+          "deck": "Maliss",
+          "puntos": 6,
+          "posicion": 5
+        },
+        {
+          "jugadorId": "jug-dariel",
+          "nombre": "Dáriel",
+          "deck": "Raidraptors",
+          "puntos": 5,
+          "posicion": 6
+        },
+        {
+          "jugadorId": "jug-yesti",
+          "nombre": "Yesti",
+          "deck": "Mikanko",
+          "puntos": 5,
+          "posicion": 7
+        },
+        {
+          "jugadorId": "jug-mauro",
+          "nombre": "Mauro",
+          "deck": "Labrynth",
+          "puntos": 4,
+          "posicion": 8
+        },
+        {
+          "jugadorId": "jug-bautista",
+          "nombre": "Bautista",
+          "deck": "Mimighoul",
+          "puntos": 4,
+          "posicion": 9
+        },
+        {
+          "jugadorId": "jug-fede",
+          "nombre": "Fede",
+          "deck": "Fairy Tail Charmer",
+          "puntos": 3,
+          "posicion": 10
+        }
+      ],
+      "archivo": "data/torneos/2026-12-09-fecha-del-miercoles-9-de-diciembre-de-2026.json"
+    }
+  ]
 }

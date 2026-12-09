@@ -1,78 +1,78 @@
 {
   "version": 2,
   "temporada": "2026-2027",
-  "ultimaActualizacion": "01/12/2026",
+  "ultimaActualizacion": "Miércoles 9 de diciembre de 2026",
   "corteTop": 3,
   "jugadores": [
     {
       "id": "jug-frank",
       "posicion": 1,
       "nombre": "Frank",
-      "puntos": 8,
+      "puntos": 16,
       "deck": "Sky Striker"
     },
     {
       "id": "jug-maxi",
       "posicion": 2,
       "nombre": "Maxi",
-      "puntos": 6,
+      "puntos": 13,
       "deck": "DoomZ"
     },
     {
       "id": "jug-fernando",
       "posicion": 3,
       "nombre": "Fernando",
-      "puntos": 6,
+      "puntos": 12,
       "deck": "Branded"
     },
     {
       "id": "jug-eduardo",
       "posicion": 4,
       "nombre": "Eduardo",
-      "puntos": 5,
+      "puntos": 11,
       "deck": "Mitsurugi"
     },
     {
-      "id": "jug-yesti",
+      "id": "jug-henry",
       "posicion": 5,
+      "nombre": "Henry",
+      "puntos": 11,
+      "deck": "Maliss"
+    },
+    {
+      "id": "jug-yesti",
+      "posicion": 6,
       "nombre": "Yesti",
-      "puntos": 5,
+      "puntos": 10,
       "deck": "Mikanko"
     },
     {
-      "id": "jug-henry",
-      "posicion": 6,
-      "nombre": "Henry",
-      "puntos": 5,
-      "deck": "Azamina White Forest"
+      "id": "jug-dariel",
+      "posicion": 7,
+      "nombre": "Dáriel",
+      "puntos": 8,
+      "deck": "Raidraptors"
     },
     {
       "id": "jug-mauro",
-      "posicion": 7,
-      "nombre": "Mauro",
-      "puntos": 4,
-      "deck": "Labrynth"
-    },
-    {
-      "id": "jug-dariel",
       "posicion": 8,
-      "nombre": "Dáriel",
-      "puntos": 3,
-      "deck": "Raidraptors"
+      "nombre": "Mauro",
+      "puntos": 8,
+      "deck": "Labrynth"
     },
     {
       "id": "jug-fede",
       "posicion": 9,
       "nombre": "Fede",
-      "puntos": 3,
+      "puntos": 6,
       "deck": "Fairy Tail Charmer"
     },
     {
       "id": "jug-bautista",
       "posicion": 10,
       "nombre": "Bautista",
-      "puntos": 1,
-      "deck": "Odd-Eyes"
+      "puntos": 5,
+      "deck": "Mimighoul"
     }
   ]
 }

@@ -39,7 +39,7 @@
     {
       "id": "jug-henry",
       "nombre": "Henry",
-      "deckActual": "Azamina White Forest",
+      "deckActual": "Maliss",
       "activo": true,
       "creadoEn": "2026-12-09"
     },
@@ -67,7 +67,7 @@
     {
       "id": "jug-bautista",
       "nombre": "Bautista",
-      "deckActual": "Odd-Eyes",
+      "deckActual": "Mimighoul",
       "activo": true,
       "creadoEn": "2026-12-09"
     }

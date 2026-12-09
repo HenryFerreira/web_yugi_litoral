@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T19:58:18.693Z",
+  "guardadoEn": "2026-12-09T19:58:44.780Z",
   "rondaActual": 2,
   "maxRondas": 4,
   "participantes": [
@@ -13,9 +13,9 @@
       "jugadorId": "jug-bautista",
       "nombre": "Bautista",
       "deck": "Mimighoul",
-      "puntos": 1,
+      "puntos": 2,
       "victorias": 0,
-      "derrotas": 1
+      "derrotas": 2
     },
     {
       "jugadorId": "jug-dariel",
@@ -45,8 +45,8 @@
       "jugadorId": "jug-fernando",
       "nombre": "Fernando",
       "deck": "Branded",
-      "puntos": 0,
-      "victorias": 0,
+      "puntos": 2,
+      "victorias": 1,
       "derrotas": 1
     },
     {
@@ -157,7 +157,7 @@
           "mesa": 5,
           "j1Id": "jug-bautista",
           "j2Id": "jug-fernando",
-          "resultado": null
+          "resultado": "1-2"
         }
       ]
     }

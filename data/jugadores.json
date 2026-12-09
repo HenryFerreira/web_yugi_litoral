@@ -4,21 +4,21 @@
     {
       "id": "jug-frank",
       "nombre": "Frank",
-      "deckActual": "Sky Striker",
+      "deckActual": "Enneacraft",
       "activo": true,
       "creadoEn": "2026-12-09"
     },
     {
       "id": "jug-maxi",
       "nombre": "Maxi",
-      "deckActual": "DoomZ",
+      "deckActual": "Ryzeal Onomat",
       "activo": true,
       "creadoEn": "2026-12-09"
     },
     {
       "id": "jug-fernando",
       "nombre": "Fernando",
-      "deckActual": "Branded",
+      "deckActual": "Dogmatika",
       "activo": true,
       "creadoEn": "2026-12-09"
     },
@@ -39,7 +39,7 @@
     {
       "id": "jug-henry",
       "nombre": "Henry",
-      "deckActual": "Maliss",
+      "deckActual": "Azamina White Forest",
       "activo": true,
       "creadoEn": "2026-12-09"
     },

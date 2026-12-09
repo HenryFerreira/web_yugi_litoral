@@ -1,0 +1,252 @@
+{
+  "version": 2,
+  "id": "2026-12-09-fecha-del-miercoles-9-de-diciembre-de-2026-2",
+  "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
+  "fecha": "2026-12-09",
+  "creadoEn": "2026-12-09T22:55:09.148Z",
+  "cerradoEn": "2026-12-09T23:00:46.002Z",
+  "operador": "HenryFerreira",
+  "maxRondas": 4,
+  "participantes": [
+    {
+      "jugadorId": "jug-maxi",
+      "nombre": "Maxi",
+      "deck": "Ryzeal Onomat",
+      "puntos": 8,
+      "victorias": 4,
+      "derrotas": 0,
+      "posicionFinal": 1
+    },
+    {
+      "jugadorId": "jug-frank",
+      "nombre": "Frank",
+      "deck": "Enneacraft",
+      "puntos": 6,
+      "victorias": 2,
+      "derrotas": 2,
+      "posicionFinal": 2
+    },
+    {
+      "jugadorId": "jug-henry",
+      "nombre": "Henry",
+      "deck": "Azamina White Forest",
+      "puntos": 6,
+      "victorias": 2,
+      "derrotas": 2,
+      "posicionFinal": 3
+    },
+    {
+      "jugadorId": "jug-dariel",
+      "nombre": "Dáriel",
+      "deck": "Raidraptors",
+      "puntos": 5,
+      "victorias": 2,
+      "derrotas": 2,
+      "posicionFinal": 4
+    },
+    {
+      "jugadorId": "jug-eduardo",
+      "nombre": "Eduardo",
+      "deck": "Mitsurugi",
+      "puntos": 5,
+      "victorias": 2,
+      "derrotas": 2,
+      "posicionFinal": 5
+    },
+    {
+      "jugadorId": "jug-fernando",
+      "nombre": "Fernando",
+      "deck": "Dogmatika",
+      "puntos": 5,
+      "victorias": 2,
+      "derrotas": 2,
+      "posicionFinal": 6
+    },
+    {
+      "jugadorId": "jug-mauro",
+      "nombre": "Mauro",
+      "deck": "Labrynth",
+      "puntos": 5,
+      "victorias": 2,
+      "derrotas": 2,
+      "posicionFinal": 7
+    },
+    {
+      "jugadorId": "jug-yesti",
+      "nombre": "Yesti",
+      "deck": "Mikanko",
+      "puntos": 5,
+      "victorias": 2,
+      "derrotas": 2,
+      "posicionFinal": 8
+    },
+    {
+      "jugadorId": "jug-bautista",
+      "nombre": "Bautista",
+      "deck": "Mimighoul",
+      "puntos": 4,
+      "victorias": 1,
+      "derrotas": 3,
+      "posicionFinal": 9
+    },
+    {
+      "jugadorId": "jug-fede",
+      "nombre": "Fede",
+      "deck": "Fairy Tail Charmer",
+      "puntos": 3,
+      "victorias": 0,
+      "derrotas": 4,
+      "posicionFinal": 10
+    }
+  ],
+  "rondas": [
+    {
+      "numero": 1,
+      "mesas": [
+        {
+          "mesa": 1,
+          "j1Id": "jug-mauro",
+          "j2Id": "jug-henry",
+          "resultado": "1-2"
+        },
+        {
+          "mesa": 2,
+          "j1Id": "jug-fede",
+          "j2Id": "jug-eduardo",
+          "resultado": "0-2"
+        },
+        {
+          "mesa": 3,
+          "j1Id": "jug-dariel",
+          "j2Id": "jug-fernando",
+          "resultado": "2-1"
+        },
+        {
+          "mesa": 4,
+          "j1Id": "jug-bautista",
+          "j2Id": "jug-maxi",
+          "resultado": "0-2"
+        },
+        {
+          "mesa": 5,
+          "j1Id": "jug-frank",
+          "j2Id": "jug-yesti",
+          "resultado": "1-2"
+        }
+      ]
+    },
+    {
+      "numero": 2,
+      "mesas": [
+        {
+          "mesa": 1,
+          "j1Id": "jug-maxi",
+          "j2Id": "jug-henry",
+          "resultado": "2-1"
+        },
+        {
+          "mesa": 2,
+          "j1Id": "jug-eduardo",
+          "j2Id": "jug-yesti",
+          "resultado": "2-1"
+        },
+        {
+          "mesa": 3,
+          "j1Id": "jug-dariel",
+          "j2Id": "jug-mauro",
+          "resultado": "empate"
+        },
+        {
+          "mesa": 4,
+          "j1Id": "jug-fernando",
+          "j2Id": "jug-frank",
+          "resultado": "0-2"
+        },
+        {
+          "mesa": 5,
+          "j1Id": "jug-fede",
+          "j2Id": "jug-bautista",
+          "resultado": "1-2"
+        }
+      ]
+    },
+    {
+      "numero": 3,
+      "mesas": [
+        {
+          "mesa": 1,
+          "j1Id": "jug-eduardo",
+          "j2Id": "jug-maxi",
+          "resultado": "1-2"
+        },
+        {
+          "mesa": 2,
+          "j1Id": "jug-frank",
+          "j2Id": "jug-henry",
+          "resultado": "2-1"
+        },
+        {
+          "mesa": 3,
+          "j1Id": "jug-yesti",
+          "j2Id": "jug-dariel",
+          "resultado": "2-1"
+        },
+        {
+          "mesa": 4,
+          "j1Id": "jug-bautista",
+          "j2Id": "jug-mauro",
+          "resultado": "1-2"
+        },
+        {
+          "mesa": 5,
+          "j1Id": "jug-fede",
+          "j2Id": "jug-fernando",
+          "resultado": "1-2"
+        }
+      ]
+    },
+    {
+      "numero": 4,
+      "mesas": [
+        {
+          "mesa": 1,
+          "j1Id": "jug-maxi",
+          "j2Id": "jug-frank",
+          "resultado": "2-1"
+        },
+        {
+          "mesa": 2,
+          "j1Id": "jug-eduardo",
+          "j2Id": "jug-henry",
+          "resultado": "0-2"
+        },
+        {
+          "mesa": 3,
+          "j1Id": "jug-yesti",
+          "j2Id": "jug-fernando",
+          "resultado": "0-2"
+        },
+        {
+          "mesa": 4,
+          "j1Id": "jug-bautista",
+          "j2Id": "jug-dariel",
+          "resultado": "1-2"
+        },
+        {
+          "mesa": 5,
+          "j1Id": "jug-mauro",
+          "j2Id": "jug-fede",
+          "resultado": "2-1"
+        }
+      ]
+    }
+  ],
+  "top3": [
+    "jug-maxi",
+    "jug-frank",
+    "jug-henry"
+  ],
+  "resolucionTop3": "auto",
+  "puntosTransferidos": true,
+  "excepcionesDeck": []
+}

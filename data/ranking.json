@@ -8,71 +8,71 @@
       "id": "jug-frank",
       "posicion": 1,
       "nombre": "Frank",
-      "puntos": 16,
-      "deck": "Sky Striker"
+      "puntos": 22,
+      "deck": "Enneacraft"
     },
     {
       "id": "jug-maxi",
       "posicion": 2,
       "nombre": "Maxi",
-      "puntos": 13,
-      "deck": "DoomZ"
+      "puntos": 21,
+      "deck": "Ryzeal Onomat"
     },
     {
       "id": "jug-fernando",
       "posicion": 3,
       "nombre": "Fernando",
-      "puntos": 12,
-      "deck": "Branded"
-    },
-    {
-      "id": "jug-eduardo",
-      "posicion": 4,
-      "nombre": "Eduardo",
-      "puntos": 11,
-      "deck": "Mitsurugi"
+      "puntos": 17,
+      "deck": "Dogmatika"
     },
     {
       "id": "jug-henry",
-      "posicion": 5,
+      "posicion": 4,
       "nombre": "Henry",
-      "puntos": 11,
-      "deck": "Maliss"
+      "puntos": 17,
+      "deck": "Azamina White Forest"
+    },
+    {
+      "id": "jug-eduardo",
+      "posicion": 5,
+      "nombre": "Eduardo",
+      "puntos": 16,
+      "deck": "Mitsurugi"
     },
     {
       "id": "jug-yesti",
       "posicion": 6,
       "nombre": "Yesti",
-      "puntos": 10,
+      "puntos": 15,
       "deck": "Mikanko"
     },
     {
       "id": "jug-dariel",
       "posicion": 7,
       "nombre": "Dáriel",
-      "puntos": 8,
+      "puntos": 13,
       "deck": "Raidraptors"
     },
     {
       "id": "jug-mauro",
       "posicion": 8,
       "nombre": "Mauro",
-      "puntos": 8,
+      "puntos": 13,
       "deck": "Labrynth"
     },
     {
-      "id": "jug-fede",
+      "id": "jug-bautista",
       "posicion": 9,
-      "nombre": "Fede",
-      "puntos": 6,
-      "deck": "Fairy Tail Charmer"
+      "nombre": "Bautista",
+      "puntos": 9,
+      "deck": "Mimighoul"
     },
     {
-      "id": "jug-bautista",
+      "id": "jug-fede",
       "posicion": 10,
-      "nombre": "Bautista",
-      "puntos": 5,
-      "deck": "Mimighoul"
+      "nombre": "Fede",
+      "puntos": 9,
+      "deck": "Fairy Tail Charmer"
     }
   ]
 }

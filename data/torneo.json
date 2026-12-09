@@ -1,14 +1,95 @@
 {
   "version": 2,
-  "torneoActivo": false,
-  "id": "",
-  "titulo": "",
-  "fecha": "",
-  "creadoEn": "",
-  "guardadoEn": "",
+  "torneoActivo": true,
+  "id": "2026-12-09-fecha-del-miercoles-9-de-diciembre-de-2026",
+  "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
+  "fecha": "2026-12-09",
+  "creadoEn": "2026-12-09T19:57:41.702Z",
+  "guardadoEn": "2026-12-09T19:57:41.703Z",
   "rondaActual": 0,
-  "maxRondas": 0,
-  "participantes": [],
+  "maxRondas": 4,
+  "participantes": [
+    {
+      "jugadorId": "jug-bautista",
+      "nombre": "Bautista",
+      "deck": "Mimighoul",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-dariel",
+      "nombre": "Dáriel",
+      "deck": "Raidraptors",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-eduardo",
+      "nombre": "Eduardo",
+      "deck": "Mitsurugi",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-fede",
+      "nombre": "Fede",
+      "deck": "Fairy Tail Charmer",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-fernando",
+      "nombre": "Fernando",
+      "deck": "Branded",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-frank",
+      "nombre": "Frank",
+      "deck": "Sky Striker",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-henry",
+      "nombre": "Henry",
+      "deck": "Maliss",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-mauro",
+      "nombre": "Mauro",
+      "deck": "Labrynth",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-maxi",
+      "nombre": "Maxi",
+      "deck": "DoomZ",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-yesti",
+      "nombre": "Yesti",
+      "deck": "Mikanko",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    }
+  ],
   "rondas": [],
   "excepcionesDeck": []
 }

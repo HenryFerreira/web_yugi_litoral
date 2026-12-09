@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T19:58:47.998Z",
+  "guardadoEn": "2026-12-09T19:58:52.834Z",
   "rondaActual": 2,
   "maxRondas": 4,
   "participantes": [
@@ -69,9 +69,9 @@
       "jugadorId": "jug-mauro",
       "nombre": "Mauro",
       "deck": "Labrynth",
-      "puntos": 2,
+      "puntos": 3,
       "victorias": 1,
-      "derrotas": 0
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-maxi",
@@ -85,8 +85,8 @@
       "jugadorId": "jug-yesti",
       "nombre": "Yesti",
       "deck": "Mikanko",
-      "puntos": 1,
-      "victorias": 0,
+      "puntos": 3,
+      "victorias": 1,
       "derrotas": 1
     }
   ],
@@ -145,7 +145,7 @@
           "mesa": 3,
           "j1Id": "jug-mauro",
           "j2Id": "jug-yesti",
-          "resultado": null
+          "resultado": "1-2"
         },
         {
           "mesa": 4,

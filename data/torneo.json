@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T19:58:05.218Z",
+  "guardadoEn": "2026-12-09T19:58:10.165Z",
   "rondaActual": 1,
   "maxRondas": 4,
   "participantes": [
@@ -21,8 +21,8 @@
       "jugadorId": "jug-dariel",
       "nombre": "Dáriel",
       "deck": "Raidraptors",
-      "puntos": 0,
-      "victorias": 0,
+      "puntos": 2,
+      "victorias": 1,
       "derrotas": 0
     },
     {
@@ -37,9 +37,9 @@
       "jugadorId": "jug-fede",
       "nombre": "Fede",
       "deck": "Fairy Tail Charmer",
-      "puntos": 0,
+      "puntos": 1,
       "victorias": 0,
-      "derrotas": 0
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-fernando",
@@ -104,7 +104,7 @@
           "mesa": 2,
           "j1Id": "jug-dariel",
           "j2Id": "jug-fede",
-          "resultado": null
+          "resultado": "2-1"
         },
         {
           "mesa": 3,

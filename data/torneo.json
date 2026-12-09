@@ -5,7 +5,7 @@
   "titulo": "Fecha del Miércoles 9 de diciembre de 2026",
   "fecha": "2026-12-09",
   "creadoEn": "2026-12-09T19:57:41.702Z",
-  "guardadoEn": "2026-12-09T19:59:57.014Z",
+  "guardadoEn": "2026-12-09T20:00:01.629Z",
   "rondaActual": 3,
   "maxRondas": 4,
   "participantes": [
@@ -53,17 +53,17 @@
       "jugadorId": "jug-frank",
       "nombre": "Frank",
       "deck": "Sky Striker",
-      "puntos": 4,
-      "victorias": 2,
+      "puntos": 6,
+      "victorias": 3,
       "derrotas": 0
     },
     {
       "jugadorId": "jug-henry",
       "nombre": "Henry",
       "deck": "Maliss",
-      "puntos": 4,
+      "puntos": 5,
       "victorias": 2,
-      "derrotas": 0
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-mauro",
@@ -77,8 +77,8 @@
       "jugadorId": "jug-maxi",
       "nombre": "Maxi",
       "deck": "DoomZ",
-      "puntos": 3,
-      "victorias": 1,
+      "puntos": 5,
+      "victorias": 2,
       "derrotas": 1
     },
     {
@@ -87,7 +87,7 @@
       "deck": "Mikanko",
       "puntos": 3,
       "victorias": 1,
-      "derrotas": 1
+      "derrotas": 2
     }
   ],
   "rondas": [
@@ -168,13 +168,13 @@
           "mesa": 1,
           "j1Id": "jug-frank",
           "j2Id": "jug-henry",
-          "resultado": null
+          "resultado": "2-1"
         },
         {
           "mesa": 2,
           "j1Id": "jug-yesti",
           "j2Id": "jug-maxi",
-          "resultado": null
+          "resultado": "0-2"
         },
         {
           "mesa": 3,

@@ -5,16 +5,16 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:17:42.589Z",
-  "rondaActual": 3,
+  "guardadoEn": "2026-12-12T14:17:50.195Z",
+  "rondaActual": 4,
   "maxRondas": 4,
   "participantes": [
     {
       "jugadorId": "jug-bautista",
       "nombre": "Bautista",
       "deck": "Mimighoul",
-      "puntos": 1,
-      "victorias": 0,
+      "puntos": 3,
+      "victorias": 1,
       "derrotas": 3
     },
     {
@@ -217,6 +217,47 @@
         {
           "mesa": 6,
           "j1Id": "jug-fede",
+          "j2Id": null,
+          "resultado": "BYE"
+        }
+      ]
+    },
+    {
+      "numero": 4,
+      "mesas": [
+        {
+          "mesa": 1,
+          "j1Id": "jug-frank",
+          "j2Id": "jug-dariel",
+          "resultado": null
+        },
+        {
+          "mesa": 2,
+          "j1Id": "jug-henry",
+          "j2Id": "jug-mauro",
+          "resultado": null
+        },
+        {
+          "mesa": 3,
+          "j1Id": "jug-maxi",
+          "j2Id": "jug-eduardo",
+          "resultado": null
+        },
+        {
+          "mesa": 4,
+          "j1Id": "jug-fernando",
+          "j2Id": "jug-yesti",
+          "resultado": null
+        },
+        {
+          "mesa": 5,
+          "j1Id": "jug-kire",
+          "j2Id": "jug-fede",
+          "resultado": null
+        },
+        {
+          "mesa": 6,
+          "j1Id": "jug-bautista",
           "j2Id": null,
           "resultado": "BYE"
         }

@@ -5,7 +5,7 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:17:39.856Z",
+  "guardadoEn": "2026-12-12T14:17:42.589Z",
   "rondaActual": 3,
   "maxRondas": 4,
   "participantes": [
@@ -15,7 +15,7 @@
       "deck": "Mimighoul",
       "puntos": 1,
       "victorias": 0,
-      "derrotas": 2
+      "derrotas": 3
     },
     {
       "jugadorId": "jug-dariel",
@@ -93,8 +93,8 @@
       "jugadorId": "jug-yesti",
       "nombre": "Yesti",
       "deck": "Mikanko",
-      "puntos": 2,
-      "victorias": 1,
+      "puntos": 4,
+      "victorias": 2,
       "derrotas": 1
     }
   ],
@@ -212,7 +212,7 @@
           "mesa": 5,
           "j1Id": "jug-yesti",
           "j2Id": "jug-bautista",
-          "resultado": null
+          "resultado": "2-0"
         },
         {
           "mesa": 6,

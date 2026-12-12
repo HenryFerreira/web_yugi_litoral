@@ -5,7 +5,7 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:16:35.049Z",
+  "guardadoEn": "2026-12-12T14:16:40.645Z",
   "rondaActual": 2,
   "maxRondas": 4,
   "participantes": [
@@ -13,9 +13,9 @@
       "jugadorId": "jug-bautista",
       "nombre": "Bautista",
       "deck": "Mimighoul",
-      "puntos": 0,
+      "puntos": 1,
       "victorias": 0,
-      "derrotas": 1
+      "derrotas": 2
     },
     {
       "jugadorId": "jug-dariel",
@@ -77,8 +77,8 @@
       "jugadorId": "jug-mauro",
       "nombre": "Mauro",
       "deck": "Labrynth",
-      "puntos": 1,
-      "victorias": 0,
+      "puntos": 3,
+      "victorias": 1,
       "derrotas": 1
     },
     {
@@ -171,7 +171,7 @@
           "mesa": 5,
           "j1Id": "jug-mauro",
           "j2Id": "jug-bautista",
-          "resultado": null
+          "resultado": "2-1"
         },
         {
           "mesa": 6,

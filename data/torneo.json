@@ -5,7 +5,7 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:18:11.124Z",
+  "guardadoEn": "2026-12-12T14:18:14.220Z",
   "rondaActual": 4,
   "maxRondas": 4,
   "participantes": [
@@ -31,7 +31,7 @@
       "deck": "Mitsurugi",
       "puntos": 4,
       "victorias": 1,
-      "derrotas": 2
+      "derrotas": 3
     },
     {
       "jugadorId": "jug-fede",
@@ -85,8 +85,8 @@
       "jugadorId": "jug-maxi",
       "nombre": "Maxi",
       "deck": "Rikka",
-      "puntos": 5,
-      "victorias": 2,
+      "puntos": 7,
+      "victorias": 3,
       "derrotas": 1
     },
     {
@@ -241,7 +241,7 @@
           "mesa": 3,
           "j1Id": "jug-maxi",
           "j2Id": "jug-eduardo",
-          "resultado": null
+          "resultado": "2-0"
         },
         {
           "mesa": 4,

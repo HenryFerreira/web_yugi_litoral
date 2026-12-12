@@ -1,14 +1,103 @@
 {
   "version": 2,
-  "torneoActivo": false,
-  "id": "",
-  "titulo": "",
-  "fecha": "",
-  "creadoEn": "",
-  "guardadoEn": "",
+  "torneoActivo": true,
+  "id": "2026-12-12-prueba-torneo-3",
+  "titulo": "Prueba torneo - 3",
+  "fecha": "2026-12-12",
+  "creadoEn": "2026-12-12T14:14:21.042Z",
+  "guardadoEn": "2026-12-12T14:14:21.043Z",
   "rondaActual": 0,
-  "maxRondas": 0,
-  "participantes": [],
+  "maxRondas": 4,
+  "participantes": [
+    {
+      "jugadorId": "jug-bautista",
+      "nombre": "Bautista",
+      "deck": "Mimighoul",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-dariel",
+      "nombre": "Dáriel",
+      "deck": "Raidraptors",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-eduardo",
+      "nombre": "Eduardo",
+      "deck": "Mitsurugi",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-fede",
+      "nombre": "Fede",
+      "deck": "Fairy Tail Charmer",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-fernando",
+      "nombre": "Fernando",
+      "deck": "Dogmatika",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-frank",
+      "nombre": "Frank",
+      "deck": "Sky Striker",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-henry",
+      "nombre": "Henry",
+      "deck": "Maliss",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-kire",
+      "nombre": "Kire",
+      "deck": "Dark Magician",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-mauro",
+      "nombre": "Mauro",
+      "deck": "Labrynth",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-maxi",
+      "nombre": "Maxi",
+      "deck": "Rikka",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-yesti",
+      "nombre": "Yesti",
+      "deck": "Mikanko",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    }
+  ],
   "rondas": [],
   "excepcionesDeck": []
 }

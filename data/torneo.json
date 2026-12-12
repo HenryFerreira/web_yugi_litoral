@@ -5,7 +5,7 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:15:18.008Z",
+  "guardadoEn": "2026-12-12T14:15:20.808Z",
   "rondaActual": 1,
   "maxRondas": 4,
   "participantes": [
@@ -53,8 +53,8 @@
       "jugadorId": "jug-frank",
       "nombre": "Frank",
       "deck": "Sky Striker",
-      "puntos": 0,
-      "victorias": 0,
+      "puntos": 2,
+      "victorias": 1,
       "derrotas": 0
     },
     {
@@ -95,7 +95,7 @@
       "deck": "Mikanko",
       "puntos": 0,
       "victorias": 0,
-      "derrotas": 0
+      "derrotas": 1
     }
   ],
   "rondas": [
@@ -124,7 +124,7 @@
           "mesa": 4,
           "j1Id": "jug-frank",
           "j2Id": "jug-yesti",
-          "resultado": null
+          "resultado": "2-0"
         },
         {
           "mesa": 5,

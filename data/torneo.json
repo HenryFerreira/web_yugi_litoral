@@ -5,7 +5,7 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:14:38.346Z",
+  "guardadoEn": "2026-12-12T14:14:59.992Z",
   "rondaActual": 1,
   "maxRondas": 4,
   "participantes": [
@@ -61,9 +61,9 @@
       "jugadorId": "jug-henry",
       "nombre": "Henry",
       "deck": "Maliss",
-      "puntos": 0,
+      "puntos": 1,
       "victorias": 0,
-      "derrotas": 0
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-kire",
@@ -85,8 +85,8 @@
       "jugadorId": "jug-maxi",
       "nombre": "Maxi",
       "deck": "Rikka",
-      "puntos": 0,
-      "victorias": 0,
+      "puntos": 2,
+      "victorias": 1,
       "derrotas": 0
     },
     {
@@ -106,7 +106,7 @@
           "mesa": 1,
           "j1Id": "jug-henry",
           "j2Id": "jug-maxi",
-          "resultado": null
+          "resultado": "1-2"
         },
         {
           "mesa": 2,

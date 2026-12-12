@@ -5,7 +5,7 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:17:50.195Z",
+  "guardadoEn": "2026-12-12T14:17:57.526Z",
   "rondaActual": 4,
   "maxRondas": 4,
   "participantes": [
@@ -23,7 +23,7 @@
       "deck": "Raidraptors",
       "puntos": 5,
       "victorias": 2,
-      "derrotas": 1
+      "derrotas": 2
     },
     {
       "jugadorId": "jug-eduardo",
@@ -53,8 +53,8 @@
       "jugadorId": "jug-frank",
       "nombre": "Frank",
       "deck": "Sky Striker",
-      "puntos": 6,
-      "victorias": 3,
+      "puntos": 8,
+      "victorias": 4,
       "derrotas": 0
     },
     {
@@ -229,7 +229,7 @@
           "mesa": 1,
           "j1Id": "jug-frank",
           "j2Id": "jug-dariel",
-          "resultado": null
+          "resultado": "2-0"
         },
         {
           "mesa": 2,

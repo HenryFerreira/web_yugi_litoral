@@ -5,8 +5,8 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:15:28.783Z",
-  "rondaActual": 1,
+  "guardadoEn": "2026-12-12T14:15:50.215Z",
+  "rondaActual": 2,
   "maxRondas": 4,
   "participantes": [
     {
@@ -93,8 +93,8 @@
       "jugadorId": "jug-yesti",
       "nombre": "Yesti",
       "deck": "Mikanko",
-      "puntos": 0,
-      "victorias": 0,
+      "puntos": 2,
+      "victorias": 1,
       "derrotas": 1
     }
   ],
@@ -135,6 +135,47 @@
         {
           "mesa": 6,
           "j1Id": "jug-kire",
+          "j2Id": null,
+          "resultado": "BYE"
+        }
+      ]
+    },
+    {
+      "numero": 2,
+      "mesas": [
+        {
+          "mesa": 1,
+          "j1Id": "jug-frank",
+          "j2Id": "jug-fernando",
+          "resultado": null
+        },
+        {
+          "mesa": 2,
+          "j1Id": "jug-kire",
+          "j2Id": "jug-maxi",
+          "resultado": null
+        },
+        {
+          "mesa": 3,
+          "j1Id": "jug-eduardo",
+          "j2Id": "jug-dariel",
+          "resultado": null
+        },
+        {
+          "mesa": 4,
+          "j1Id": "jug-henry",
+          "j2Id": "jug-fede",
+          "resultado": null
+        },
+        {
+          "mesa": 5,
+          "j1Id": "jug-mauro",
+          "j2Id": "jug-bautista",
+          "resultado": null
+        },
+        {
+          "mesa": 6,
+          "j1Id": "jug-yesti",
           "j2Id": null,
           "resultado": "BYE"
         }

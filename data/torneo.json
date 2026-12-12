@@ -5,7 +5,7 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:15:20.808Z",
+  "guardadoEn": "2026-12-12T14:15:28.783Z",
   "rondaActual": 1,
   "maxRondas": 4,
   "participantes": [
@@ -29,8 +29,8 @@
       "jugadorId": "jug-eduardo",
       "nombre": "Eduardo",
       "deck": "Mitsurugi",
-      "puntos": 0,
-      "victorias": 0,
+      "puntos": 2,
+      "victorias": 1,
       "derrotas": 0
     },
     {
@@ -77,9 +77,9 @@
       "jugadorId": "jug-mauro",
       "nombre": "Mauro",
       "deck": "Labrynth",
-      "puntos": 0,
+      "puntos": 1,
       "victorias": 0,
-      "derrotas": 0
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-maxi",
@@ -130,7 +130,7 @@
           "mesa": 5,
           "j1Id": "jug-mauro",
           "j2Id": "jug-eduardo",
-          "resultado": null
+          "resultado": "1-2"
         },
         {
           "mesa": 6,

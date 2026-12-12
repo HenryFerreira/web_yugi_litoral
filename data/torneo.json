@@ -5,7 +5,7 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:18:14.220Z",
+  "guardadoEn": "2026-12-12T14:18:21.166Z",
   "rondaActual": 4,
   "maxRondas": 4,
   "participantes": [
@@ -45,8 +45,8 @@
       "jugadorId": "jug-fernando",
       "nombre": "Fernando",
       "deck": "Dogmatika",
-      "puntos": 4,
-      "victorias": 2,
+      "puntos": 6,
+      "victorias": 3,
       "derrotas": 1
     },
     {
@@ -93,9 +93,9 @@
       "jugadorId": "jug-yesti",
       "nombre": "Yesti",
       "deck": "Mikanko",
-      "puntos": 4,
+      "puntos": 5,
       "victorias": 2,
-      "derrotas": 1
+      "derrotas": 2
     }
   ],
   "rondas": [
@@ -247,7 +247,7 @@
           "mesa": 4,
           "j1Id": "jug-fernando",
           "j2Id": "jug-yesti",
-          "resultado": null
+          "resultado": "2-1"
         },
         {
           "mesa": 5,

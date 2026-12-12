@@ -5,7 +5,7 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:16:29.961Z",
+  "guardadoEn": "2026-12-12T14:16:35.049Z",
   "rondaActual": 2,
   "maxRondas": 4,
   "participantes": [
@@ -39,7 +39,7 @@
       "deck": "Fairy Tail Charmer",
       "puntos": 0,
       "victorias": 0,
-      "derrotas": 1
+      "derrotas": 2
     },
     {
       "jugadorId": "jug-fernando",
@@ -61,8 +61,8 @@
       "jugadorId": "jug-henry",
       "nombre": "Henry",
       "deck": "Maliss",
-      "puntos": 1,
-      "victorias": 0,
+      "puntos": 3,
+      "victorias": 1,
       "derrotas": 1
     },
     {
@@ -165,7 +165,7 @@
           "mesa": 4,
           "j1Id": "jug-henry",
           "j2Id": "jug-fede",
-          "resultado": null
+          "resultado": "2-0"
         },
         {
           "mesa": 5,

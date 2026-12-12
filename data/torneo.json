@@ -5,7 +5,7 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:15:50.215Z",
+  "guardadoEn": "2026-12-12T14:16:18.280Z",
   "rondaActual": 2,
   "maxRondas": 4,
   "participantes": [
@@ -47,14 +47,14 @@
       "deck": "Dogmatika",
       "puntos": 2,
       "victorias": 1,
-      "derrotas": 0
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-frank",
       "nombre": "Frank",
       "deck": "Sky Striker",
-      "puntos": 2,
-      "victorias": 1,
+      "puntos": 4,
+      "victorias": 2,
       "derrotas": 0
     },
     {
@@ -147,7 +147,7 @@
           "mesa": 1,
           "j1Id": "jug-frank",
           "j2Id": "jug-fernando",
-          "resultado": null
+          "resultado": "2-0"
         },
         {
           "mesa": 2,

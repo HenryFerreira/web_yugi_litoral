@@ -5,7 +5,7 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:14:59.992Z",
+  "guardadoEn": "2026-12-12T14:15:04.172Z",
   "rondaActual": 1,
   "maxRondas": 4,
   "participantes": [
@@ -21,9 +21,9 @@
       "jugadorId": "jug-dariel",
       "nombre": "Dáriel",
       "deck": "Raidraptors",
-      "puntos": 0,
+      "puntos": 1,
       "victorias": 0,
-      "derrotas": 0
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-eduardo",
@@ -45,8 +45,8 @@
       "jugadorId": "jug-fernando",
       "nombre": "Fernando",
       "deck": "Dogmatika",
-      "puntos": 0,
-      "victorias": 0,
+      "puntos": 2,
+      "victorias": 1,
       "derrotas": 0
     },
     {
@@ -112,7 +112,7 @@
           "mesa": 2,
           "j1Id": "jug-fernando",
           "j2Id": "jug-dariel",
-          "resultado": null
+          "resultado": "2-1"
         },
         {
           "mesa": 3,

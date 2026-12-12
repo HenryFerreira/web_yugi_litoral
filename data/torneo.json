@@ -5,7 +5,7 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:16:25.889Z",
+  "guardadoEn": "2026-12-12T14:16:29.961Z",
   "rondaActual": 2,
   "maxRondas": 4,
   "participantes": [
@@ -21,17 +21,17 @@
       "jugadorId": "jug-dariel",
       "nombre": "Dáriel",
       "deck": "Raidraptors",
-      "puntos": 2,
-      "victorias": 0,
-      "derrotas": 2
+      "puntos": 3,
+      "victorias": 1,
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-eduardo",
       "nombre": "Eduardo",
       "deck": "Mitsurugi",
-      "puntos": 4,
-      "victorias": 2,
-      "derrotas": 0
+      "puntos": 3,
+      "victorias": 1,
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-fede",
@@ -159,7 +159,7 @@
           "mesa": 3,
           "j1Id": "jug-eduardo",
           "j2Id": "jug-dariel",
-          "resultado": "2-1"
+          "resultado": "1-2"
         },
         {
           "mesa": 4,

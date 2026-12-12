@@ -520,6 +520,36 @@
                 </button>
               </div>
             </div>
+
+            <!-- Temporizador de ronda -->
+            <div class="temporizador-ronda" id="temporizador-ronda" aria-label="Temporizador de ronda">
+              <div class="temporizador-display" id="temporizador-display">50:00</div>
+              <div class="temporizador-sub" id="temporizador-sub">Ronda en juego</div>
+
+              <div class="temporizador-controles">
+                <button type="button" id="btn-temporizador-play" class="btn-temporizador play" aria-label="Iniciar temporizador">
+                  ▶ Iniciar
+                </button>
+                <button type="button" id="btn-temporizador-pause" class="btn-temporizador pause" disabled aria-label="Pausar temporizador">
+                  ⏸ Pausar
+                </button>
+                <button type="button" id="btn-temporizador-reset" class="btn-temporizador reset" aria-label="Reiniciar temporizador">
+                  ↺ Reiniciar
+                </button>
+              </div>
+
+              <div class="temporizador-config">
+                <label for="temporizador-minutos">Minutos por ronda:</label>
+                <input
+                  type="number"
+                  id="temporizador-minutos"
+                  min="1"
+                  max="180"
+                  value="50"
+                  aria-label="Minutos por ronda"
+                />
+              </div>
+            </div>
           </div>
 
           <div class="torneo-layout">

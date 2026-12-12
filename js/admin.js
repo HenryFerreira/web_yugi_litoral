@@ -54,6 +54,16 @@ const estado = {
   torneoSaveTimer: null,
   guardandoTorneo: false,
   cerrandoTorneo: false,
+
+  // Temporizador de ronda
+  temporizador: {
+    activo: false,      // está contando
+    pausado: true,      // pausado por defecto
+    segundosRestantes: 50 * 60,
+    minutosConfig: 50,
+    instanteInicio: null,   // timestamp cuando se inició/reanudó
+    tiempoPausadoEn: null,  // cuánto se había avanzado al pausar
+  },
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -527,6 +537,11 @@ async function cargarTodosLosDatos() {
   estado.eventosModificados = false;
   estado.torneoModificado = false;
   estado.jugadoresModificado = false;
+
+  // Cargar temporizador persistido si corresponde
+  if (estado.torneo.torneoActivo) {
+    cargarTemporizadorGuardado();
+  }
 
   document.getElementById('rank-temporada').value = estado.temporada;
   document.getElementById('rank-fecha').value = estado.ultimaActualizacion;
@@ -1324,6 +1339,30 @@ function renderizarTorneo() {
     ? `Mesas — Ronda ${enCurso.numero} de ${maxRondas}`
     : 'Mesas';
 
+  // Mostrar u ocultar temporizador según si hay ronda en curso
+  const temporizadorEl = document.getElementById('temporizador-ronda');
+  const subTiempo = document.getElementById('temporizador-sub');
+
+  if (temporizadorEl) {
+    if (enCurso) {
+      temporizadorEl.classList.remove('hidden');
+      const t = estado.torneo.temporizador;
+
+      // Si hay mesas pendientes y el temporizador no está activo, ofrecer iniciar
+      const pendientes = LigaCore.contarMesasPendientes(enCurso);
+      if (pendientes > 0 && !t.activo) {
+        if (subTiempo) subTiempo.textContent = 'Listo para iniciar';
+      }
+
+      // Auto-pausar si se acabaron las mesas y el temporizador seguía corriendo
+      if (pendientes === 0 && t.activo && !t.pausado) {
+        pausarTemporizador();
+      }
+    } else {
+      temporizadorEl.classList.add('hidden');
+    }
+  }
+
   renderizarMesasTorneo(enCurso);
   renderizarRondasAnteriores();
   renderizarPosicionesTorneo();
@@ -1530,6 +1569,15 @@ async function iniciarTorneo() {
     document.getElementById('torneo-fecha').value || LigaCore.obtenerFechaHoyISO();
   const maxRondas = LigaCore.calcularMaxRondasSuizas(seleccionados.length);
 
+  // Resetear temporizador para el nuevo torneo
+  limpiarTemporizadorGuardado();
+  estado.torneo.temporizador.activo = false;
+  estado.torneo.temporizador.pausado = true;
+  estado.torneo.temporizador.segundosRestantes = 0;
+  estado.torneo.temporizador.minutosConfig = 50;
+  estado.torneo.temporizador.instanteInicio = null;
+  estado.torneo.temporizador.tiempoPausadoEn = null;
+
   estado.torneo = {
     version: 2,
     torneoActivo: true,
@@ -1644,6 +1692,17 @@ function generarSiguienteRonda() {
   torneo.rondaActual = torneo.rondas.length;
   sincronizarPuntosTorneo();
   actualizarEstadoCambios('torneo', true);
+
+  // Preparar temporizador con los minutos configurados pero no iniciarlo aún.
+  // El organizador lo inicia con Play cuando dé comienzo la ronda.
+  const t = estado.torneo.temporizador;
+  t.segundosRestantes = t.minutosConfig * 60;
+  t.activo = false;
+  t.pausado = true;
+  t.instanteInicio = null;
+  t.tiempoPausadoEn = null;
+  guardarTemporizador();
+
   renderizarTorneo();
   guardarBackupLocalTorneo();
   programarAutosaveTorneo();
@@ -1812,6 +1871,197 @@ function renderizarPosicionesTorneo() {
     .join('');
 }
 
+/* ================= TEMPORIZADOR DE RONDAS ================= */
+
+const STORAGE_KEY_TEMPORIZADOR = 'yugi_litoral_temporizador_v2';
+
+function formatearTemporizador(segundos) {
+  const m = Math.floor(segundos / 60);
+  const s = segundos % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function cargarTemporizadorGuardado() {
+  try {
+    const bruto = localStorage.getItem(STORAGE_KEY_TEMPORIZADOR);
+    if (!bruto) return;
+    const datos = JSON.parse(bruto);
+    if (!datos || typeof datos !== 'object') return;
+    if (typeof datos.minutosConfig === 'number') estado.torneo.temporizador.minutosConfig = datos.minutosConfig;
+    if (typeof datos.segundosRestantes === 'number') estado.torneo.temporizador.segundosRestantes = datos.segundosRestantes;
+    estado.torneo.temporizador.pausado = datos.pausado !== false;
+    estado.torneo.temporizador.activo = datos.activo === true;
+    estado.torneo.temporizador.instanteInicio = datos.instanteInicio || null;
+    estado.torneo.temporizador.tiempoPausadoEn = datos.tiempoPausadoEn || null;
+  } catch {
+    /* ignorar si no se puede leer */
+  }
+}
+
+function guardarTemporizador() {
+  try {
+    const t = estado.torneo.temporizador;
+    localStorage.setItem(STORAGE_KEY_TEMPORIZADOR, JSON.stringify({
+      activo: t.activo,
+      pausado: t.pausado,
+      segundosRestantes: t.segundosRestantes,
+      minutosConfig: t.minutosConfig,
+      instanteInicio: t.instanteInicio,
+      tiempoPausadoEn: t.tiempoPausadoEn,
+      guardadoEn: new Date().toISOString(),
+    }));
+  } catch {
+    /* localStorage puede estar bloqueado */
+  }
+}
+
+function limpiarTemporizadorGuardado() {
+  try {
+    localStorage.removeItem(STORAGE_KEY_TEMPORIZADOR);
+  } catch {
+    /* ignorar */
+  }
+}
+
+function calcularSegundosRestantes() {
+  const t = estado.torneo.temporizador;
+  if (!t.activo) return t.segundosRestantes;
+  if (t.pausado) return t.segundosRestantes;
+  if (!t.instanteInicio) return t.segundosRestantes;
+
+  const transcurrido = Math.floor((Date.now() - t.instanteInicio) / 1000);
+  let restantes = t.segundosRestantes - transcurrido;
+  if (restantes < 0) restantes = 0;
+  return restantes;
+}
+
+function actualizarTemporizador() {
+  if (!estado.torneo.torneoActivo) return;
+
+  const display = document.getElementById('temporizador-display');
+  const sub = document.getElementById('temporizador-sub');
+  const btnPlay = document.getElementById('btn-temporizador-play');
+  const btnPause = document.getElementById('btn-temporizador-pause');
+  const btnReset = document.getElementById('btn-temporizador-reset');
+
+  if (!display) return;
+
+  const t = estado.torneo.temporizador;
+  const restantes = calcularSegundosRestantes();
+
+  // Sincronizar estado de botones
+  if (btnPlay) btnPlay.disabled = t.activo && !t.pausado;
+  if (btnPause) btnPause.disabled = !(t.activo && !t.pausado);
+  if (btnReset) btnReset.disabled = !t.activo;
+
+  // Mostrar tiempo
+  display.textContent = formatearTemporizador(restantes);
+  display.classList.remove('danger', 'paused');
+
+  if (restantes === 0) {
+    display.classList.add('danger');
+    if (sub) sub.textContent = 'Tiempo agotado';
+    if (t.activo && !t.pausado) {
+      pausarTemporizador();
+      mostrarAlerta('Se agotó el tiempo de la ronda.', 'info');
+    }
+    return;
+  }
+
+  if (t.pausado || !t.activo) {
+    display.classList.add('paused');
+    if (sub) sub.textContent = t.activo ? 'Pausado' : 'No iniciado';
+    return;
+  }
+
+  if (sub) sub.textContent = 'Ronda en juego';
+
+  // Advertencia visual a 5 min y 1 min
+  if (restantes <= 60) {
+    display.classList.add('danger');
+  } else if (restantes <= 300) {
+    display.classList.add('danger');
+  }
+
+  // Siguiente frame
+  requestAnimationFrame(actualizarTemporizador);
+}
+
+function iniciarTemporizador() {
+  const t = estado.torneo.temporizador;
+  if (t.activo && !t.pausado) return; // ya está corriendo
+
+  const minutos = Number(document.getElementById('temporizador-minutos').value) || 50;
+  t.minutosConfig = minutos;
+
+  if (!t.activo) {
+    // Primera vez: iniciar desde cero con los minutos configurados
+    t.segundosRestantes = minutos * 60;
+  }
+
+  t.activo = true;
+  t.pausado = false;
+  t.instanteInicio = Date.now();
+  t.tiempoPausadoEn = null;
+
+  guardarTemporizador();
+  actualizarTemporizador();
+  mostrarAlerta('Temporizador iniciado.', 'info');
+}
+
+function pausarTemporizador() {
+  const t = estado.torneo.temporizador;
+  if (!t.activo || t.pausado) return;
+
+  const restantes = calcularSegundosRestantes();
+  t.segundosRestantes = Math.max(0, restantes);
+  t.pausado = true;
+  t.instanteInicio = null;
+  t.tiempoPausadoEn = Date.now();
+
+  guardarTemporizador();
+  actualizarTemporizador();
+  mostrarAlerta('Temporizador pausado.', 'info');
+}
+
+function reiniciarTemporizador() {
+  const t = estado.torneo.temporizador;
+  const minutos = Number(document.getElementById('temporizador-minutos').value) || 50;
+  t.minutosConfig = minutos;
+  t.segundosRestantes = minutos * 60;
+  t.activo = false;
+  t.pausado = true;
+  t.instanteInicio = null;
+  t.tiempoPausadoEn = null;
+
+  limpiarTemporizadorGuardado();
+  actualizarTemporizador();
+  mostrarAlerta('Temporizador reiniciado.', 'info');
+}
+
+function configurarEventosTemporizador() {
+  const btnPlay = document.getElementById('btn-temporizador-play');
+  const btnPause = document.getElementById('btn-temporizador-pause');
+  const btnReset = document.getElementById('btn-temporizador-reset');
+  const inputMinutos = document.getElementById('temporizador-minutos');
+
+  if (btnPlay) btnPlay.addEventListener('click', iniciarTemporizador);
+  if (btnPause) btnPause.addEventListener('click', pausarTemporizador);
+  if (btnReset) btnReset.addEventListener('click', reiniciarTemporizador);
+  if (inputMinutos) {
+    inputMinutos.addEventListener('change', () => {
+      const t = estado.torneo.temporizador;
+      if (!t.activo) {
+        const minutos = Number(inputMinutos.value) || 50;
+        t.minutosConfig = minutos;
+        t.segundosRestantes = minutos * 60;
+        guardarTemporizador();
+        actualizarTemporizador();
+      }
+    });
+  }
+}
+
 /* ================= GUARDADO DEL TORNEO ACTIVO ================= */
 
 function programarAutosaveTorneo() {
@@ -1965,6 +2215,13 @@ function construirResumenTorneo(registro) {
 async function finalizarTorneo() {
   const torneo = estado.torneo;
   if (!torneo.torneoActivo) return;
+
+  // Detener y limpiar temporizador al finalizar
+  limpiarTemporizadorGuardado();
+  estado.torneo.temporizador.activo = false;
+  estado.torneo.temporizador.pausado = true;
+  estado.torneo.temporizador.instanteInicio = null;
+  estado.torneo.temporizador.tiempoPausadoEn = null;
 
   if (estado.historialIndex.torneos.some((t) => t.id === torneo.id)) {
     mostrarAlerta(
@@ -2824,6 +3081,8 @@ function configurarEventosUI() {
       e.returnValue = '';
     }
   });
+
+  configurarEventosTemporizador();
 }
 
 /* ================= ALTA / EDICIÓN / BAJA DE JUGADORES ================= */

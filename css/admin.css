@@ -1048,6 +1048,290 @@
   }
 }
 
+/* ================= TEMPORIZADOR DE RONDAS ================= */
+.temporizador-ronda {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.1rem;
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(135deg, rgba(34, 211, 238, 0.12), transparent 50%, rgba(147, 51, 234, 0.12)),
+    rgba(7, 6, 13, 0.72);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  border-left: 4px solid var(--cyan-accent);
+  clip-path: var(--cut-btn);
+}
+
+.temporizador-display {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 8vw, 3.2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--cyan-accent);
+  text-shadow: 0 0 20px rgba(34, 211, 238, 0.35);
+  line-height: 1;
+}
+
+.temporizador-display.danger {
+  color: #fca5a5;
+  text-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+  animation: parpadeo-rojo 1s ease-in-out infinite;
+}
+
+.temporizador-display.paused {
+  color: var(--text-muted);
+  text-shadow: none;
+}
+
+.temporizador-sub {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.temporizador-controles {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+
+.temporizador-config {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.temporizador-config input {
+  width: 60px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.btn-temporizador {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: none;
+  border-radius: 4px;
+  padding: 0.65rem 1.1rem;
+  font-size: 0.82rem;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 110px;
+  min-height: 44px;
+}
+
+.btn-temporizador.play {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.25), rgba(16, 185, 129, 0.15));
+  border: 1px solid rgba(34, 197, 94, 0.5);
+  color: #86efac;
+}
+
+.btn-temporizador.play:not(:disabled):hover {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.4), rgba(16, 185, 129, 0.3));
+  color: #bbf7d0;
+  transform: translateY(-1px);
+}
+
+.btn-temporizador.pause {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.15));
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  color: #fcd34d;
+}
+
+.btn-temporizador.pause:not(:disabled):hover {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.4), rgba(217, 119, 6, 0.3));
+  color: #fef3c7;
+  transform: translateY(-1px);
+}
+
+.btn-temporizador.reset {
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+.btn-temporizador.reset:not(:disabled):hover {
+  background: rgba(239, 68, 68, 0.3);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-temporizador:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@keyframes parpadeo-rojo {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* ================= TORNEO MÓVIL: TARJETAS DE POSICIONES ================= */
+@media (max-width: 720px) {
+  .temporizador-ronda {
+    padding: 0.9rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .temporizador-display {
+    font-size: clamp(1.6rem, 7vw, 2.6rem);
+  }
+
+  .temporizador-controles {
+    gap: 0.4rem;
+  }
+
+  .btn-temporizador {
+    min-width: 0;
+    flex: 1;
+    font-size: 0.76rem;
+    padding: 0.6rem 0.5rem;
+  }
+
+  .temporizador-config {
+    font-size: 0.72rem;
+  }
+
+  .temporizador-config input {
+    width: 50px;
+  }
+
+  /* Torneo header más compacto en móvil */
+  .torneo-header-card .match-reporter-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+  }
+
+  .torneo-header-card .save-bar-buttons {
+    width: 100%;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .torneo-header-card .save-bar-buttons .btn-gold-primary {
+    flex: 1;
+    width: 100%;
+  }
+
+  /* Mesas en una columna más ancha */
+  .mesa-card {
+    padding: 0.9rem;
+  }
+
+  .mesa-jugadores {
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.4rem;
+    padding: 0.5rem 0.65rem;
+  }
+
+  .mesa-vs {
+    font-size: 0.7rem;
+    padding: 0.12rem 0.4rem;
+  }
+
+  /* Check-in items: checkbox + nombre en una línea, deck debajo */
+  .checkin-item {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    padding: 0.75rem 0.85rem;
+  }
+
+  .checkin-item input[type="checkbox"] {
+    grid-row: auto;
+    width: 18px;
+    height: 18px;
+  }
+
+  .checkin-check {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+  }
+
+  .checkin-deck-input {
+    grid-column: 1;
+    margin-top: 0.4rem;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.85rem;
+  }
+
+  .checkin-restriccion {
+    grid-column: 1;
+    margin-top: 0.25rem;
+  }
+
+  /* Guardado del torneo: apilar botones en móvil */
+  .save-bar-buttons .btn-secondary,
+  .save-bar-buttons .btn-outline-danger {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Posiciones del torneo: tabla ya responsive, pero asegurar texto corto */
+  .torneo-layout {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .temporizador-display {
+    font-size: clamp(1.4rem, 10vw, 2.2rem);
+  }
+
+  .temporizador-controles {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .btn-temporizador {
+    width: 100%;
+    min-height: 48px;
+    font-size: 0.8rem;
+  }
+
+  .admin-tab {
+    min-height: 46px;
+  }
+
+  .match-score-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    width: 100%;
+  }
+
+  .score-btn {
+    min-width: 0;
+    width: 100%;
+    padding: 0.5rem 0.35rem;
+  }
+
+  .score-btn.draw-both {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 520px) {
   .admin-tabs {
     grid-template-columns: repeat(3, minmax(0, 1fr));

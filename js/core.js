@@ -142,6 +142,14 @@
       participantes: [],
       rondas: [],
       excepcionesDeck: [],
+      temporizador: {
+        activo: false,
+        pausado: true,
+        segundosRestantes: 50 * 60,
+        minutosConfig: 50,
+        instanteInicio: null,
+        tiempoPausadoEn: null,
+      },
     };
   }
 

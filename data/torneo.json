@@ -5,8 +5,8 @@
   "titulo": "Prueba torneo - 3",
   "fecha": "2026-12-12",
   "creadoEn": "2026-12-12T14:14:21.042Z",
-  "guardadoEn": "2026-12-12T14:16:40.645Z",
-  "rondaActual": 2,
+  "guardadoEn": "2026-12-12T14:16:52.302Z",
+  "rondaActual": 3,
   "maxRondas": 4,
   "participantes": [
     {
@@ -37,8 +37,8 @@
       "jugadorId": "jug-fede",
       "nombre": "Fede",
       "deck": "Fairy Tail Charmer",
-      "puntos": 0,
-      "victorias": 0,
+      "puntos": 2,
+      "victorias": 1,
       "derrotas": 2
     },
     {
@@ -176,6 +176,47 @@
         {
           "mesa": 6,
           "j1Id": "jug-yesti",
+          "j2Id": null,
+          "resultado": "BYE"
+        }
+      ]
+    },
+    {
+      "numero": 3,
+      "mesas": [
+        {
+          "mesa": 1,
+          "j1Id": "jug-frank",
+          "j2Id": "jug-maxi",
+          "resultado": null
+        },
+        {
+          "mesa": 2,
+          "j1Id": "jug-eduardo",
+          "j2Id": "jug-henry",
+          "resultado": null
+        },
+        {
+          "mesa": 3,
+          "j1Id": "jug-dariel",
+          "j2Id": "jug-mauro",
+          "resultado": null
+        },
+        {
+          "mesa": 4,
+          "j1Id": "jug-fernando",
+          "j2Id": "jug-kire",
+          "resultado": null
+        },
+        {
+          "mesa": 5,
+          "j1Id": "jug-yesti",
+          "j2Id": "jug-bautista",
+          "resultado": null
+        },
+        {
+          "mesa": 6,
+          "j1Id": "jug-fede",
           "j2Id": null,
           "resultado": "BYE"
         }

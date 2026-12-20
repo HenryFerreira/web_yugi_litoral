@@ -5,7 +5,7 @@
   "titulo": "Fecha mensual Diciembre",
   "fecha": "2026-12-20",
   "creadoEn": "2026-12-20T12:54:34.838Z",
-  "guardadoEn": "2026-12-20T13:46:00.640Z",
+  "guardadoEn": "2026-12-20T13:51:13.489Z",
   "rondaActual": 1,
   "maxRondas": 3,
   "participantes": [
@@ -37,9 +37,9 @@
       "jugadorId": "jug-frank",
       "nombre": "Frank",
       "deck": "Enneacraft",
-      "puntos": 0,
+      "puntos": 1,
       "victorias": 0,
-      "derrotas": 0
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-henry",
@@ -53,8 +53,8 @@
       "jugadorId": "jug-mauro",
       "nombre": "Mauro",
       "deck": "Blue Eyes",
-      "puntos": 0,
-      "victorias": 0,
+      "puntos": 2,
+      "victorias": 1,
       "derrotas": 0
     },
     {
@@ -100,7 +100,7 @@
           "mesa": 4,
           "j1Id": "jug-frank",
           "j2Id": "jug-mauro",
-          "resultado": null
+          "resultado": "1-2"
         }
       ]
     }

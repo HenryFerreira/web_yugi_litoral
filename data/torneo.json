@@ -5,7 +5,7 @@
   "titulo": "Fecha mensual Diciembre",
   "fecha": "2026-12-20",
   "creadoEn": "2026-12-20T12:54:34.838Z",
-  "guardadoEn": "2026-12-20T16:50:34.626Z",
+  "guardadoEn": "2026-12-20T16:51:06.818Z",
   "rondaActual": 3,
   "maxRondas": 3,
   "participantes": [
@@ -29,8 +29,8 @@
       "jugadorId": "jug-eduardo",
       "nombre": "Eduardo",
       "deck": "Orcust",
-      "puntos": 2,
-      "victorias": 0,
+      "puntos": 4,
+      "victorias": 1,
       "derrotas": 2
     },
     {
@@ -71,7 +71,7 @@
       "deck": "X Saber",
       "puntos": 1,
       "victorias": 0,
-      "derrotas": 2
+      "derrotas": 3
     }
   ],
   "rondas": [
@@ -158,7 +158,7 @@
           "mesa": 4,
           "j1Id": "jug-eduardo",
           "j2Id": "jug-rafa-goldman",
-          "resultado": null
+          "resultado": "2-0"
         }
       ]
     }

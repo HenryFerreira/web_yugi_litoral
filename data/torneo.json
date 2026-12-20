@@ -5,7 +5,7 @@
   "titulo": "Fecha mensual Diciembre",
   "fecha": "2026-12-20",
   "creadoEn": "2026-12-20T12:54:34.838Z",
-  "guardadoEn": "2026-12-20T14:46:16.691Z",
+  "guardadoEn": "2026-12-20T16:50:11.538Z",
   "rondaActual": 3,
   "maxRondas": 3,
   "participantes": [
@@ -37,8 +37,8 @@
       "jugadorId": "jug-frank",
       "nombre": "Frank",
       "deck": "Enneacraft",
-      "puntos": 3,
-      "victorias": 1,
+      "puntos": 5,
+      "victorias": 2,
       "derrotas": 1
     },
     {
@@ -47,7 +47,7 @@
       "deck": "Azamina White Forest",
       "puntos": 3,
       "victorias": 1,
-      "derrotas": 1
+      "derrotas": 2
     },
     {
       "jugadorId": "jug-mauro",
@@ -146,7 +146,7 @@
           "mesa": 2,
           "j1Id": "jug-frank",
           "j2Id": "jug-henry",
-          "resultado": null
+          "resultado": "2-0"
         },
         {
           "mesa": 3,

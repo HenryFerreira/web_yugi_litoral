@@ -5,7 +5,7 @@
   "titulo": "Fecha mensual Diciembre",
   "fecha": "2026-12-20",
   "creadoEn": "2026-12-20T12:54:34.838Z",
-  "guardadoEn": "2026-12-20T13:31:18.079Z",
+  "guardadoEn": "2026-12-20T13:41:45.833Z",
   "rondaActual": 1,
   "maxRondas": 3,
   "participantes": [
@@ -23,7 +23,7 @@
       "deck": "Phantom Knight",
       "puntos": 0,
       "victorias": 0,
-      "derrotas": 0
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-eduardo",
@@ -61,8 +61,8 @@
       "jugadorId": "jug-maxi",
       "nombre": "Maxi",
       "deck": "Onomat",
-      "puntos": 0,
-      "victorias": 0,
+      "puntos": 2,
+      "victorias": 1,
       "derrotas": 0
     },
     {
@@ -94,7 +94,7 @@
           "mesa": 3,
           "j1Id": "jug-dariel",
           "j2Id": "jug-maxi",
-          "resultado": null
+          "resultado": "0-2"
         },
         {
           "mesa": 4,

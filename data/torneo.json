@@ -5,7 +5,7 @@
   "titulo": "Fecha mensual Diciembre",
   "fecha": "2026-12-20",
   "creadoEn": "2026-12-20T12:54:34.838Z",
-  "guardadoEn": "2026-12-20T16:50:11.538Z",
+  "guardadoEn": "2026-12-20T16:50:34.626Z",
   "rondaActual": 3,
   "maxRondas": 3,
   "participantes": [
@@ -13,17 +13,17 @@
       "jugadorId": "jug-bautista",
       "nombre": "Bautista",
       "deck": "Mimighoul",
-      "puntos": 2,
-      "victorias": 1,
+      "puntos": 4,
+      "victorias": 2,
       "derrotas": 1
     },
     {
       "jugadorId": "jug-dariel",
       "nombre": "Dáriel",
       "deck": "Phantom Knight",
-      "puntos": 2,
+      "puntos": 3,
       "victorias": 1,
-      "derrotas": 1
+      "derrotas": 2
     },
     {
       "jugadorId": "jug-eduardo",
@@ -152,7 +152,7 @@
           "mesa": 3,
           "j1Id": "jug-bautista",
           "j2Id": "jug-dariel",
-          "resultado": null
+          "resultado": "2-1"
         },
         {
           "mesa": 4,

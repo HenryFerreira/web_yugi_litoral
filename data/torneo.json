@@ -5,8 +5,8 @@
   "titulo": "Fecha mensual Diciembre",
   "fecha": "2026-12-20",
   "creadoEn": "2026-12-20T12:54:34.838Z",
-  "guardadoEn": "2026-12-20T13:51:13.489Z",
-  "rondaActual": 1,
+  "guardadoEn": "2026-12-20T13:51:38.723Z",
+  "rondaActual": 2,
   "maxRondas": 3,
   "participantes": [
     {
@@ -101,6 +101,35 @@
           "j1Id": "jug-frank",
           "j2Id": "jug-mauro",
           "resultado": "1-2"
+        }
+      ]
+    },
+    {
+      "numero": 2,
+      "mesas": [
+        {
+          "mesa": 1,
+          "j1Id": "jug-henry",
+          "j2Id": "jug-maxi",
+          "resultado": null
+        },
+        {
+          "mesa": 2,
+          "j1Id": "jug-mauro",
+          "j2Id": "jug-bautista",
+          "resultado": null
+        },
+        {
+          "mesa": 3,
+          "j1Id": "jug-eduardo",
+          "j2Id": "jug-frank",
+          "resultado": null
+        },
+        {
+          "mesa": 4,
+          "j1Id": "jug-dariel",
+          "j2Id": "jug-rafa-goldman",
+          "resultado": null
         }
       ]
     }

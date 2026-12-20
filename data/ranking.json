@@ -15,28 +15,28 @@
       "id": "jug-maxi",
       "posicion": 2,
       "nombre": "Maxi",
-      "puntos": 11,
+      "puntos": 13,
       "deck": "Onomat"
     },
     {
       "id": "jug-mauro",
       "posicion": 3,
       "nombre": "Mauro",
-      "puntos": 10,
+      "puntos": 12,
       "deck": "Blue Eyes"
     },
     {
       "id": "jug-eduardo",
       "posicion": 4,
       "nombre": "Eduardo",
-      "puntos": 9,
+      "puntos": 10,
       "deck": "Orcust"
     },
     {
       "id": "jug-henry",
       "posicion": 5,
       "nombre": "Henry",
-      "puntos": 8,
+      "puntos": 10,
       "deck": "Azamina White Forest"
     },
     {
@@ -78,7 +78,7 @@
       "id": "jug-rafa-goldman",
       "posicion": 11,
       "nombre": "Rafa Goldman",
-      "puntos": 1,
+      "puntos": 3,
       "deck": "X Saber"
     }
   ]

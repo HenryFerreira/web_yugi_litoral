@@ -1,78 +1,85 @@
 {
   "version": 2,
   "temporada": "2026-2027",
-  "ultimaActualizacion": "01/12/2026",
+  "ultimaActualizacion": "Domingo 20 de diciembre de 2026",
   "corteTop": 3,
   "jugadores": [
     {
       "id": "jug-frank",
       "posicion": 1,
       "nombre": "Frank",
-      "puntos": 8,
-      "deck": "Sky Striker"
+      "puntos": 13,
+      "deck": "Enneacraft"
     },
     {
       "id": "jug-maxi",
       "posicion": 2,
       "nombre": "Maxi",
-      "puntos": 6,
-      "deck": "DoomZ"
+      "puntos": 11,
+      "deck": "Onomat"
     },
     {
-      "id": "jug-fernando",
+      "id": "jug-mauro",
       "posicion": 3,
-      "nombre": "Fernando",
-      "puntos": 6,
-      "deck": "Branded"
+      "nombre": "Mauro",
+      "puntos": 10,
+      "deck": "Blue Eyes"
     },
     {
       "id": "jug-eduardo",
       "posicion": 4,
       "nombre": "Eduardo",
+      "puntos": 9,
+      "deck": "Orcust"
+    },
+    {
+      "id": "jug-henry",
+      "posicion": 5,
+      "nombre": "Henry",
+      "puntos": 8,
+      "deck": "Azamina White Forest"
+    },
+    {
+      "id": "jug-dariel",
+      "posicion": 6,
+      "nombre": "Dáriel",
+      "puntos": 6,
+      "deck": "Phantom Knight"
+    },
+    {
+      "id": "jug-fernando",
+      "posicion": 7,
+      "nombre": "Fernando",
+      "puntos": 6,
+      "deck": "Branded"
+    },
+    {
+      "id": "jug-bautista",
+      "posicion": 8,
+      "nombre": "Bautista",
       "puntos": 5,
-      "deck": "Mitsurugi"
+      "deck": "Mimighoul"
     },
     {
       "id": "jug-yesti",
-      "posicion": 5,
+      "posicion": 9,
       "nombre": "Yesti",
       "puntos": 5,
       "deck": "Mikanko"
     },
     {
-      "id": "jug-henry",
-      "posicion": 6,
-      "nombre": "Henry",
-      "puntos": 5,
-      "deck": "Azamina White Forest"
-    },
-    {
-      "id": "jug-mauro",
-      "posicion": 7,
-      "nombre": "Mauro",
-      "puntos": 4,
-      "deck": "Labrynth"
-    },
-    {
-      "id": "jug-dariel",
-      "posicion": 8,
-      "nombre": "Dáriel",
-      "puntos": 3,
-      "deck": "Raidraptors"
-    },
-    {
       "id": "jug-fede",
-      "posicion": 9,
+      "posicion": 10,
       "nombre": "Fede",
       "puntos": 3,
       "deck": "Fairy Tail Charmer"
     },
     {
-      "id": "jug-bautista",
-      "posicion": 10,
-      "nombre": "Bautista",
+      "id": "jug-rafa-goldman",
+      "posicion": 11,
+      "nombre": "Rafa Goldman",
       "puntos": 1,
-      "deck": "Odd-Eyes"
+      "deck": "X Saber"
     }
   ]
 }

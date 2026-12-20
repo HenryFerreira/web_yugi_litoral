@@ -1,4 +1,77 @@
 {
   "version": 2,
-  "torneos": []
+  "torneos": [
+    {
+      "id": "2026-12-20-fecha-mensual-diciembre",
+      "titulo": "Fecha mensual Diciembre",
+      "fecha": "2026-12-20",
+      "cerradoEn": "2026-12-20T16:53:40.336Z",
+      "rondas": 3,
+      "participantesCount": 8,
+      "top3": [
+        "jug-mauro",
+        "jug-frank",
+        "jug-maxi"
+      ],
+      "participantes": [
+        {
+          "jugadorId": "jug-mauro",
+          "nombre": "Mauro",
+          "deck": "Blue Eyes",
+          "puntos": 6,
+          "posicion": 1
+        },
+        {
+          "jugadorId": "jug-frank",
+          "nombre": "Frank",
+          "deck": "Enneacraft",
+          "puntos": 5,
+          "posicion": 2
+        },
+        {
+          "jugadorId": "jug-maxi",
+          "nombre": "Maxi",
+          "deck": "Onomat",
+          "puntos": 5,
+          "posicion": 3
+        },
+        {
+          "jugadorId": "jug-bautista",
+          "nombre": "Bautista",
+          "deck": "Mimighoul",
+          "puntos": 4,
+          "posicion": 4
+        },
+        {
+          "jugadorId": "jug-eduardo",
+          "nombre": "Eduardo",
+          "deck": "Orcust",
+          "puntos": 4,
+          "posicion": 5
+        },
+        {
+          "jugadorId": "jug-dariel",
+          "nombre": "Dáriel",
+          "deck": "Phantom Knight",
+          "puntos": 3,
+          "posicion": 6
+        },
+        {
+          "jugadorId": "jug-henry",
+          "nombre": "Henry",
+          "deck": "Azamina White Forest",
+          "puntos": 3,
+          "posicion": 7
+        },
+        {
+          "jugadorId": "jug-rafa-goldman",
+          "nombre": "Rafa Goldman",
+          "deck": "X Saber",
+          "puntos": 1,
+          "posicion": 8
+        }
+      ],
+      "archivo": "data/torneos/2026-12-20-fecha-mensual-diciembre.json"
+    }
+  ]
 }

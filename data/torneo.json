@@ -1,167 +1,22 @@
 {
   "version": 2,
-  "torneoActivo": true,
-  "id": "2026-12-20-fecha-mensual-diciembre",
-  "titulo": "Fecha mensual Diciembre",
-  "fecha": "2026-12-20",
-  "creadoEn": "2026-12-20T12:54:34.838Z",
-  "guardadoEn": "2026-12-20T16:51:20.314Z",
-  "rondaActual": 3,
-  "maxRondas": 3,
-  "participantes": [
-    {
-      "jugadorId": "jug-bautista",
-      "nombre": "Bautista",
-      "deck": "Mimighoul",
-      "puntos": 4,
-      "victorias": 2,
-      "derrotas": 1
-    },
-    {
-      "jugadorId": "jug-dariel",
-      "nombre": "Dáriel",
-      "deck": "Phantom Knight",
-      "puntos": 3,
-      "victorias": 1,
-      "derrotas": 2
-    },
-    {
-      "jugadorId": "jug-eduardo",
-      "nombre": "Eduardo",
-      "deck": "Orcust",
-      "puntos": 4,
-      "victorias": 1,
-      "derrotas": 2
-    },
-    {
-      "jugadorId": "jug-frank",
-      "nombre": "Frank",
-      "deck": "Enneacraft",
-      "puntos": 5,
-      "victorias": 2,
-      "derrotas": 1
-    },
-    {
-      "jugadorId": "jug-henry",
-      "nombre": "Henry",
-      "deck": "Azamina White Forest",
-      "puntos": 3,
-      "victorias": 1,
-      "derrotas": 2
-    },
-    {
-      "jugadorId": "jug-mauro",
-      "nombre": "Mauro",
-      "deck": "Blue Eyes",
-      "puntos": 6,
-      "victorias": 3,
-      "derrotas": 0
-    },
-    {
-      "jugadorId": "jug-maxi",
-      "nombre": "Maxi",
-      "deck": "Onomat",
-      "puntos": 5,
-      "victorias": 2,
-      "derrotas": 1
-    },
-    {
-      "jugadorId": "jug-rafa-goldman",
-      "nombre": "Rafa Goldman",
-      "deck": "X Saber",
-      "puntos": 1,
-      "victorias": 0,
-      "derrotas": 3
-    }
-  ],
-  "rondas": [
-    {
-      "numero": 1,
-      "mesas": [
-        {
-          "mesa": 1,
-          "j1Id": "jug-rafa-goldman",
-          "j2Id": "jug-henry",
-          "resultado": "0-2"
-        },
-        {
-          "mesa": 2,
-          "j1Id": "jug-eduardo",
-          "j2Id": "jug-bautista",
-          "resultado": "1-2"
-        },
-        {
-          "mesa": 3,
-          "j1Id": "jug-dariel",
-          "j2Id": "jug-maxi",
-          "resultado": "0-2"
-        },
-        {
-          "mesa": 4,
-          "j1Id": "jug-frank",
-          "j2Id": "jug-mauro",
-          "resultado": "1-2"
-        }
-      ]
-    },
-    {
-      "numero": 2,
-      "mesas": [
-        {
-          "mesa": 1,
-          "j1Id": "jug-henry",
-          "j2Id": "jug-maxi",
-          "resultado": "1-2"
-        },
-        {
-          "mesa": 2,
-          "j1Id": "jug-mauro",
-          "j2Id": "jug-bautista",
-          "resultado": "2-0"
-        },
-        {
-          "mesa": 3,
-          "j1Id": "jug-eduardo",
-          "j2Id": "jug-frank",
-          "resultado": "1-2"
-        },
-        {
-          "mesa": 4,
-          "j1Id": "jug-dariel",
-          "j2Id": "jug-rafa-goldman",
-          "resultado": "2-1"
-        }
-      ]
-    },
-    {
-      "numero": 3,
-      "mesas": [
-        {
-          "mesa": 1,
-          "j1Id": "jug-mauro",
-          "j2Id": "jug-maxi",
-          "resultado": "2-1"
-        },
-        {
-          "mesa": 2,
-          "j1Id": "jug-frank",
-          "j2Id": "jug-henry",
-          "resultado": "2-0"
-        },
-        {
-          "mesa": 3,
-          "j1Id": "jug-bautista",
-          "j2Id": "jug-dariel",
-          "resultado": "2-1"
-        },
-        {
-          "mesa": 4,
-          "j1Id": "jug-eduardo",
-          "j2Id": "jug-rafa-goldman",
-          "resultado": "2-0"
-        }
-      ]
-    }
-  ],
-  "excepcionesDeck": []
+  "torneoActivo": false,
+  "id": "",
+  "titulo": "",
+  "fecha": "",
+  "creadoEn": "",
+  "guardadoEn": "",
+  "rondaActual": 0,
+  "maxRondas": 0,
+  "participantes": [],
+  "rondas": [],
+  "excepcionesDeck": [],
+  "temporizador": {
+    "activo": false,
+    "pausado": true,
+    "segundosRestantes": 3000,
+    "minutosConfig": 50,
+    "instanteInicio": null,
+    "tiempoPausadoEn": null
+  }
 }

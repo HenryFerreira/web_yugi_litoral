@@ -4,14 +4,14 @@
     {
       "id": "jug-frank",
       "nombre": "Frank",
-      "deckActual": "Sky Striker",
+      "deckActual": "Enneacraft",
       "activo": true,
       "creadoEn": "2026-12-09"
     },
     {
       "id": "jug-maxi",
       "nombre": "Maxi",
-      "deckActual": "DoomZ",
+      "deckActual": "Onomat",
       "activo": true,
       "creadoEn": "2026-12-09"
     },
@@ -25,7 +25,7 @@
     {
       "id": "jug-eduardo",
       "nombre": "Eduardo",
-      "deckActual": "Mitsurugi",
+      "deckActual": "Orcust",
       "activo": true,
       "creadoEn": "2026-12-09"
     },
@@ -46,14 +46,14 @@
     {
       "id": "jug-mauro",
       "nombre": "Mauro",
-      "deckActual": "Labrynth",
+      "deckActual": "Blue Eyes",
       "activo": true,
       "creadoEn": "2026-12-09"
     },
     {
       "id": "jug-dariel",
       "nombre": "Dáriel",
-      "deckActual": "Raidraptors",
+      "deckActual": "Phantom Knight",
       "activo": true,
       "creadoEn": "2026-12-09"
     },
@@ -67,9 +67,16 @@
     {
       "id": "jug-bautista",
       "nombre": "Bautista",
-      "deckActual": "Odd-Eyes",
+      "deckActual": "Mimighoul",
       "activo": true,
       "creadoEn": "2026-12-09"
+    },
+    {
+      "id": "jug-rafa-goldman",
+      "nombre": "Rafa Goldman",
+      "deckActual": "X Saber",
+      "activo": true,
+      "creadoEn": "2026-12-20"
     }
   ]
 }

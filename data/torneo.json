@@ -5,7 +5,7 @@
   "titulo": "Fecha mensual Diciembre",
   "fecha": "2026-12-20",
   "creadoEn": "2026-12-20T12:54:34.838Z",
-  "guardadoEn": "2026-12-20T14:43:00.749Z",
+  "guardadoEn": "2026-12-20T14:43:13.871Z",
   "rondaActual": 2,
   "maxRondas": 3,
   "participantes": [
@@ -21,8 +21,8 @@
       "jugadorId": "jug-dariel",
       "nombre": "Dáriel",
       "deck": "Phantom Knight",
-      "puntos": 0,
-      "victorias": 0,
+      "puntos": 2,
+      "victorias": 1,
       "derrotas": 1
     },
     {
@@ -69,9 +69,9 @@
       "jugadorId": "jug-rafa-goldman",
       "nombre": "Rafa Goldman",
       "deck": "X Saber",
-      "puntos": 0,
+      "puntos": 1,
       "victorias": 0,
-      "derrotas": 1
+      "derrotas": 2
     }
   ],
   "rondas": [
@@ -129,7 +129,7 @@
           "mesa": 4,
           "j1Id": "jug-dariel",
           "j2Id": "jug-rafa-goldman",
-          "resultado": null
+          "resultado": "2-1"
         }
       ]
     }

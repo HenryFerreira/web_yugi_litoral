@@ -5,7 +5,7 @@
   "titulo": "Fecha mensual Diciembre",
   "fecha": "2026-12-20",
   "creadoEn": "2026-12-20T12:54:34.838Z",
-  "guardadoEn": "2026-12-20T14:20:29.193Z",
+  "guardadoEn": "2026-12-20T14:43:00.749Z",
   "rondaActual": 2,
   "maxRondas": 3,
   "participantes": [
@@ -45,9 +45,9 @@
       "jugadorId": "jug-henry",
       "nombre": "Henry",
       "deck": "Azamina White Forest",
-      "puntos": 2,
+      "puntos": 3,
       "victorias": 1,
-      "derrotas": 0
+      "derrotas": 1
     },
     {
       "jugadorId": "jug-mauro",
@@ -61,8 +61,8 @@
       "jugadorId": "jug-maxi",
       "nombre": "Maxi",
       "deck": "Onomat",
-      "puntos": 2,
-      "victorias": 1,
+      "puntos": 4,
+      "victorias": 2,
       "derrotas": 0
     },
     {
@@ -111,7 +111,7 @@
           "mesa": 1,
           "j1Id": "jug-henry",
           "j2Id": "jug-maxi",
-          "resultado": null
+          "resultado": "1-2"
         },
         {
           "mesa": 2,

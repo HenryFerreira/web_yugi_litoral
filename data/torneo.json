@@ -1,14 +1,79 @@
 {
   "version": 2,
-  "torneoActivo": false,
-  "id": "",
-  "titulo": "",
-  "fecha": "",
-  "creadoEn": "",
-  "guardadoEn": "",
+  "torneoActivo": true,
+  "id": "2026-12-20-fecha-mensual-diciembre",
+  "titulo": "Fecha mensual Diciembre",
+  "fecha": "2026-12-20",
+  "creadoEn": "2026-12-20T12:54:34.838Z",
+  "guardadoEn": "2026-12-20T12:54:34.851Z",
   "rondaActual": 0,
-  "maxRondas": 0,
-  "participantes": [],
+  "maxRondas": 3,
+  "participantes": [
+    {
+      "jugadorId": "jug-bautista",
+      "nombre": "Bautista",
+      "deck": "Mimighoul",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-dariel",
+      "nombre": "Dáriel",
+      "deck": "Phantom Knight",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-eduardo",
+      "nombre": "Eduardo",
+      "deck": "Orcust",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-frank",
+      "nombre": "Frank",
+      "deck": "Enneacraft",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-henry",
+      "nombre": "Henry",
+      "deck": "Azamina White Forest",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-mauro",
+      "nombre": "Mauro",
+      "deck": "Blue Eyes",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-maxi",
+      "nombre": "Maxi",
+      "deck": "Onomat",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    },
+    {
+      "jugadorId": "jug-rafa-goldman",
+      "nombre": "Rafa Goldman",
+      "deck": "X Saber",
+      "puntos": 0,
+      "victorias": 0,
+      "derrotas": 0
+    }
+  ],
   "rondas": [],
   "excepcionesDeck": []
 }

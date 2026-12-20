@@ -5,7 +5,7 @@
   "titulo": "Fecha mensual Diciembre",
   "fecha": "2026-12-20",
   "creadoEn": "2026-12-20T12:54:34.838Z",
-  "guardadoEn": "2026-12-20T12:56:51.185Z",
+  "guardadoEn": "2026-12-20T13:31:18.079Z",
   "rondaActual": 1,
   "maxRondas": 3,
   "participantes": [
@@ -45,8 +45,8 @@
       "jugadorId": "jug-henry",
       "nombre": "Henry",
       "deck": "Azamina White Forest",
-      "puntos": 0,
-      "victorias": 0,
+      "puntos": 2,
+      "victorias": 1,
       "derrotas": 0
     },
     {
@@ -71,7 +71,7 @@
       "deck": "X Saber",
       "puntos": 0,
       "victorias": 0,
-      "derrotas": 0
+      "derrotas": 1
     }
   ],
   "rondas": [
@@ -82,7 +82,7 @@
           "mesa": 1,
           "j1Id": "jug-rafa-goldman",
           "j2Id": "jug-henry",
-          "resultado": null
+          "resultado": "0-2"
         },
         {
           "mesa": 2,
